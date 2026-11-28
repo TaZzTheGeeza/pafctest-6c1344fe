@@ -182,6 +182,14 @@
 .seasonal-lights span:nth-child(3n) { background: hsl(var(--gold-light)); box-shadow: 0 0 10px hsl(var(--gold-light) / .8); animation-delay: -2s; }
 .seasonal-weather span { position: absolute; top: -15px; left: var(--particle-x); width: var(--particle-size); height: var(--particle-size); background: hsl(var(--season-weather)); opacity: .65; animation: seasonal-fall var(--particle-duration) linear var(--particle-delay) infinite; }
 .seasonal-christmas .seasonal-weather span { border-radius: 50%; }
+/* Keep Christmas scenery in a shallow top trim, never over page controls.
+   The full garland remains in the footer's reserved artwork space. */
+.seasonal-overlay.seasonal-christmas { height: 8px; }
+.seasonal-christmas .seasonal-header-art,
+.seasonal-christmas .seasonal-floater,
+.seasonal-christmas .seasonal-weather { display: none; }
+.seasonal-christmas .seasonal-lights { top: 0; height: 8px; }
+.seasonal-christmas .seasonal-lights span { width: 5px; height: 6px; }
 .seasonal-halloween .seasonal-weather span { width: calc(var(--particle-size) * 2); height: calc(var(--particle-size) * 3); border-radius: 0 80% 0 80%; opacity: .6; }
 @keyframes seasonal-sway { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(22px) rotate(8deg); } }
 @keyframes seasonal-fall { to { transform: translate(45px, calc(100vh + 30px)) rotate(240deg); } }
@@ -194,8 +202,8 @@
   .seasonal-floater-1, .seasonal-floater-2, .seasonal-floater-4, .seasonal-floater-5 { width: 20px; }
   .seasonal-floater-6, .seasonal-floater-7 { display: none; }
   .seasonal-web { width: 60px; height: 60px; top: 95px; }
-  .seasonal-lights { top: 94px; }
-  .seasonal-lights span { width: 5px; height: 10px; }
+  .seasonal-halloween .seasonal-lights { top: 94px; }
+  .seasonal-halloween .seasonal-lights span { width: 5px; height: 10px; }
   :root[data-season]:not([data-season="remembrance"]) footer { padding-top: 100px; }
   :root[data-season]:not([data-season="remembrance"]) footer::before { height: 90px; background-size: auto 90px; background-position: top center; }
   .remembrance-hero-poppy { width: 112px; height: 112px; }
