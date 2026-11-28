@@ -2,7 +2,7 @@
 
 - [x] Fix parents' Hub availability responses not appearing or updating, including legacy team links, shared-parent responses and confirmation; verified two parents and reload persistence with temporary data removed
 - [ ] Verify match-report stats warning against live triggers; fix only if confirmed
-- [ ] Tighten six selected homework, role and homework-file access findings; verify intended access and update selected finding statuses
+- [x] Tighten six selected homework, role and homework-file access findings; verified live restrictions and selected findings are no longer active
 
 - [x] Add Hub Fitness: 20m bleep test, registered squad dropout recording and private weekly progress; verified timed scoring, undo, recovery, saved history and mobile improvement with temporary tests removed. Physical Bluetooth playback and a separate family account remain unverified.
 
