@@ -16,6 +16,7 @@ import { CLUB_TEAMS, clubTeamQuerySlugs, normalizeClubTeamSlugs } from "@/lib/te
 import { DeleteFixtureButton } from "./DeleteFixtureButton";
 import {
   findAvailabilityResponse,
+  loadAllAvailability,
   normalizeAvailabilityName,
   type AvailabilityRecord,
   type AvailabilityStatus,
@@ -188,15 +189,14 @@ export function FixtureAvailability({ teamSlug }: Props) {
 
 
   const { data: availability = [], isLoading: availLoading } = useQuery({
-    queryKey: ["fixture-availability", teamSlug],
-    queryFn: async () => {
-      const { data, error } = await supabase
+    queryKey: ["fixture-availability", teamSlug, user?.id],
+    queryFn: () => loadAllAvailability<AvailabilityRecord>((from, to) => supabase
         .from("fixture_availability")
         .select("*")
-        .in("team_slug", clubTeamQuerySlugs(teamSlug));
-      if (error) throw error;
-      return data as AvailabilityRecord[];
-    },
+        .in("team_slug", clubTeamQuerySlugs(teamSlug))
+        .order("id")
+        .range(from, to)
+        .returns<AvailabilityRecord[]>()),
     enabled: !!user,
   });
 

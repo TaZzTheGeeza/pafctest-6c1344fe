@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Fix disappearing U14 availability caused by the 1,000-row API cap; verified all 1,021 U14 Black responses load, save/reload works on mobile, U8 still loads and temporary response was removed
+
 - [x] Add a clearly festive Christmas entrance and homepage greeting with artwork kept away from buttons; verified entrance, homepage and donation link on mobile, tablet and desktop
 
 - [x] Fix parents' Hub availability responses not appearing or updating, including legacy team links, shared-parent responses and confirmation; verified two parents and reload persistence with temporary data removed

@@ -1,5 +1,20 @@
 export type AvailabilityStatus = "available" | "unavailable" | "maybe" | "pending";
 
+// Keep pages below the Data API cap; older responses must not hide new ones.
+export async function loadAllAvailability<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+): Promise<T[]> {
+  const pageSize = 500;
+  const records: T[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await fetchPage(from, from + pageSize - 1);
+    if (error) throw error;
+    const page = data ?? [];
+    records.push(...page);
+    if (page.length < pageSize) return records;
+  }
+}
+
 export interface AvailabilityRecord {
   id: string;
   team_slug: string;

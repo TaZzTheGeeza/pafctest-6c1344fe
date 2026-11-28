@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findAvailabilityResponse, type AvailabilityRecord } from "./fixtureAvailability";
+import { findAvailabilityResponse, loadAllAvailability, type AvailabilityRecord } from "./fixtureAvailability";
 
 const response = (overrides: Partial<AvailabilityRecord> = {}): AvailabilityRecord => ({
   id: "response-1",
@@ -41,5 +41,31 @@ describe("findAvailabilityResponse", () => {
   it("does not use another user's self-response", () => {
     const records = [response({ responding_for: null })];
     expect(findAvailabilityResponse(records, { ...query, respondingFor: null })).toBeUndefined();
+  });
+});
+
+describe("loadAllAvailability", () => {
+  it("loads all 1,021 U14 responses, including the saved response beyond the API cap", async () => {
+    const records = Array.from({ length: 1021 }, (_, index) => response({
+      id: `response-${index}`,
+      user_id: `parent-${index}`,
+      responding_for: null,
+    }));
+    const ranges: number[][] = [];
+    const loaded = await loadAllAvailability(async (from, to) => {
+      ranges.push([from, to]);
+      return { data: records.slice(from, to + 1), error: null };
+    });
+    expect(loaded).toHaveLength(1021);
+    expect(ranges).toEqual([[0, 499], [500, 999], [1000, 1499]]);
+    expect(findAvailabilityResponse(loaded, { ...query, userId: "parent-1020", respondingFor: null })?.status).toBe("available");
+  });
+
+  it("fails rather than showing incomplete responses if a later page cannot load", async () => {
+    const failure = new Error("Connection interrupted");
+    await expect(loadAllAvailability(async (from) => ({
+      data: from === 0 ? Array.from({ length: 500 }, () => response()) : null,
+      error: from === 0 ? null : failure,
+    }))).rejects.toThrow("Connection interrupted");
   });
 });
