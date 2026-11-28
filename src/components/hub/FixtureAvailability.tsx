@@ -12,7 +12,7 @@ import { EditAvailabilityEventDialog } from "./EditAvailabilityEventDialog";
 import { ReminderPreviewDialog } from "./ReminderPreviewDialog";
 import { CoachFixturePanel } from "@/components/CoachFixturePanel";
 import { useVenueAddresses } from "@/hooks/useVenueAddresses";
-import { CLUB_TEAMS } from "@/lib/teamConfig";
+import { CLUB_TEAMS, clubTeamQuerySlugs, normalizeClubTeamSlugs } from "@/lib/teamConfig";
 import { DeleteFixtureButton } from "./DeleteFixtureButton";
 import {
   findAvailabilityResponse,
@@ -193,7 +193,7 @@ export function FixtureAvailability({ teamSlug }: Props) {
       const { data, error } = await supabase
         .from("fixture_availability")
         .select("*")
-        .eq("team_slug", teamSlug);
+        .in("team_slug", clubTeamQuerySlugs(teamSlug));
       if (error) throw error;
       return data as AvailabilityRecord[];
     },
@@ -208,10 +208,11 @@ export function FixtureAvailability({ teamSlug }: Props) {
         .from("guardians")
         .select("*")
         .eq("parent_user_id", user!.id)
-        .eq("team_slug", teamSlug)
         .eq("status", "active");
       if (error) throw error;
-      return data as Guardian[];
+      return (data as Guardian[]).filter((guardian) =>
+        normalizeClubTeamSlugs([guardian.team_slug]).includes(teamSlug)
+      );
     },
     enabled: !!user,
   });
@@ -222,7 +223,7 @@ export function FixtureAvailability({ teamSlug }: Props) {
       const { data, error } = await supabase
         .from("hub_availability_events")
         .select("*")
-        .eq("team_slug", teamSlug);
+        .in("team_slug", clubTeamQuerySlugs(teamSlug));
       if (error) throw error;
       return (data || []) as CustomEvent[];
     },

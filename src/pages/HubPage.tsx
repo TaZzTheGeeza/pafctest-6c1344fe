@@ -153,11 +153,16 @@ export default function HubPage() {
         return;
       }
 
-      const [membershipsResult, adminCheckResult, rolesResult] = await Promise.all([
+      const [membershipsResult, guardiansResult, adminCheckResult, rolesResult] = await Promise.all([
         supabase
           .from("team_members")
           .select("team_slug")
           .eq("user_id", user.id),
+        supabase
+          .from("guardians")
+          .select("team_slug")
+          .eq("parent_user_id", user.id)
+          .eq("status", "active"),
         supabase.rpc("has_role", { _user_id: user.id, _role: "admin" }),
         supabase
           .from("user_roles")
@@ -166,6 +171,11 @@ export default function HubPage() {
       ]);
 
       if (cancelled) return;
+
+      const linkedTeamSlugs = normalizeClubTeamSlugs([
+        ...(membershipsResult.data ?? []),
+        ...(guardiansResult.data ?? []),
+      ].map((link) => link.team_slug));
 
       // Keep the management view independent of transient client role state.
       // The backend role check is authoritative and prevents the full catalogue
@@ -185,20 +195,19 @@ export default function HubPage() {
         console.error("Unable to verify Hub admin access", adminCheckResult.error ?? rolesResult.error);
         setMyTeams((current) => current.length === ALL_CLUB_TEAM_SLUGS.length
           ? current
-          : normalizeClubTeamSlugs((membershipsResult.data ?? []).map((membership) => membership.team_slug)));
+          : linkedTeamSlugs);
         setLoading(false);
         return;
       }
 
-      if (membershipsResult.error) {
-        console.error("Unable to load Hub teams", membershipsResult.error);
+      if (membershipsResult.error || guardiansResult.error) {
+        console.error("Unable to load Hub teams", membershipsResult.error ?? guardiansResult.error);
         setLoading(false);
         return;
       }
 
-      const slugs = normalizeClubTeamSlugs((membershipsResult.data ?? []).map((membership) => membership.team_slug));
-      setMyTeams(slugs);
-      setActiveTeam((current) => current && slugs.includes(current) ? current : slugs[0] ?? null);
+      setMyTeams(linkedTeamSlugs);
+      setActiveTeam((current) => current && linkedTeamSlugs.includes(current) ? current : linkedTeamSlugs[0] ?? null);
       setLoading(false);
     }
 

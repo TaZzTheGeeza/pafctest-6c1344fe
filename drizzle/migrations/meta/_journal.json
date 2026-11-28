@@ -85,6 +85,20 @@
       "when": 1795898490733,
       "tag": "0011_fix_parent_availability_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795899626639,
+      "tag": "0012_match_legacy_parent_availability_teams",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795899735759,
+      "tag": "0013_allow_linked_parent_availability_updates",
+      "breakpoints": true
     }
   ]
 }

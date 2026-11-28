@@ -4260,6 +4260,10 @@ export type Database = {
           status: string
         }[]
       }
+      club_team_slugs_match: {
+        Args: { _left: string; _right: string }
+        Returns: boolean
+      }
       expire_pending_raffle_tickets: { Args: never; Returns: number }
       filter_cancelled_fa_fixtures: {
         Args: { _cache_key: string; _fixtures: Json }

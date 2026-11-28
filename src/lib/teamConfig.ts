@@ -39,6 +39,10 @@ const LEGACY_TEAM_SLUGS: Record<string, readonly string[]> = {
   "u9-gold": ["u9s-gold"],
   u10: ["u10s"],
   u11: ["u11s"],
+  "u11-black": ["u11s"],
+  "u11-gold": ["u11s"],
+  "u11s-black": ["u11s"],
+  "u11s-gold": ["u11s"],
   u12: ["u12s-black", "u12s-gold", "u12s-white"],
   u12s: ["u12s-black", "u12s-gold", "u12s-white"],
   "u12-black": ["u12s-black"],
@@ -62,6 +66,15 @@ export function normalizeClubTeamSlugs(slugs: readonly string[]): string[] {
   return [...new Set(normalized)]
     .filter((slug) => allowed.has(slug))
     .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+}
+
+export function clubTeamQuerySlugs(slug: string): string[] {
+  return [...new Set([
+    slug,
+    ...Object.entries(LEGACY_TEAM_SLUGS)
+      .filter(([, currentSlugs]) => currentSlugs.includes(slug))
+      .map(([legacySlug]) => legacySlug),
+  ])];
 }
 const LEGACY_TEAM_NAMES: Record<string, readonly string[]> = {
   U6: ["U6"],
