@@ -33,7 +33,6 @@ export function HeroSection() {
           {theme === "christmas" && (
             <div className="christmas-greeting">
               <p className="christmas-greeting-title">Merry Christmas</p>
-              <p className="christmas-greeting-signature">Love PAFC</p>
             </div>
           )}
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold font-display mb-2 mt-8 tracking-tight">

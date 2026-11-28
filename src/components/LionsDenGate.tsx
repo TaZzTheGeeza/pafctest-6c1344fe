@@ -197,7 +197,6 @@ export function LionsDenGate({ onEnter, title, bullets }: Props) {
             </>
           )}
         </h1>
-        {christmas && <p className="christmas-greeting-signature">Love PAFC</p>}
 
         <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
           {christmas ? "To all our players, families and friends." : items.length > 0 ? "Here's what's new inside the den." : spooky ? "Something stirs in the den this Halloween night. Tap below if you dare." : "A new matchday version is ready. Tap below to enter the latest experience."}
