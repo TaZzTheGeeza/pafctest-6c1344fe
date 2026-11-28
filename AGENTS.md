@@ -1,6 +1,6 @@
 - Hub League Table tab (U12+) only links to each team's FA Full-Time table (LEAGUE_TABLE_URLS in LeagueTable.tsx) - the FA blocks automated reading of table pages, even via Firecrawl stealth.
 - FA scraping bypasses the provider page cache with maxAge: 0; the application cache alone controls freshness so newly published fixtures are not hidden by a second stale copy.
-- Seasonal themes use one shared site_settings key, semantic token overrides, transparent artwork and a non-interactive global overlay; Christmas overlays are confined to an 8px top trim with full artwork in reserved footer space, keeping decoration clear of content and controls.
+- Seasonal themes use one shared site_settings key and semantic token overrides; Christmas global overlays stay in an 8px trim, while shared entrance/homepage scenery uses reserved non-interactive artwork space and the footer keeps full garlands so controls stay clear.
 - Decision scenarios reuse homework questions and protected answer keys; a shared scenario player separates confirmed answers from outcome exploration so replay cannot overwrite a child's decision.
 - Included scenario videos use CDN asset pointers with MP4 and WebM sources; only video-element failures trigger the error state, allowing browsers to skip an unsupported source.
 - Password recovery is captured in AuthContext and retained per user for the browser tab; reset pages validate the user after session hydration and require the current password outside recovery.

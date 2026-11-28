@@ -3,6 +3,8 @@ import { ArrowRight, Check, Ghost } from "lucide-react";
 import clubLogo from "@/assets/club-logo.jpg";
 import { useSeasonalTheme } from "@/hooks/useSeasonalTheme";
 import { Bat } from "./SeasonalTheme";
+import { ChristmasScenery } from "./ChristmasScenery";
+import { Button } from "@/components/ui/button";
 
 interface Bullet {
   title: string;
@@ -32,6 +34,7 @@ interface Props {
 export function LionsDenGate({ onEnter, title, bullets }: Props) {
   const { theme } = useSeasonalTheme();
   const spooky = theme === "halloween";
+  const christmas = theme === "christmas";
   const items = bullets && bullets.length > 0 ? bullets : [];
   const headline = title?.trim();
   const [entering, setEntering] = useState(false);
@@ -52,21 +55,22 @@ export function LionsDenGate({ onEnter, title, bullets }: Props) {
 
   return (
     <div
-      className={`fixed inset-0 z-[10000] flex items-center justify-center overflow-hidden bg-black ${
+      className={`fixed inset-0 z-[10000] flex items-center justify-center overflow-hidden bg-background ${
         spooky ? "lionsden-spooky" : ""
-      }`}
+      } ${christmas ? "lionsden-christmas" : ""}`}
       role="dialog"
       aria-label="Enter the Lions' Den"
     >
       {/* Radial glow */}
-      <div
+      {!christmas && <div
         className="pointer-events-none absolute inset-0"
         style={{
           background: spooky
             ? "radial-gradient(ellipse at center, rgba(234,88,12,0.22) 0%, rgba(88,28,135,0.18) 35%, transparent 65%)"
             : "radial-gradient(ellipse at center, hsl(var(--primary) / 0.18) 0%, transparent 60%)",
         }}
-      />
+      />}
+      {christmas && <ChristmasScenery placement="top" />}
 
       {/* Subtle vertical floodlight bars */}
       <div className="pointer-events-none absolute inset-0 opacity-40">
@@ -120,7 +124,7 @@ export function LionsDenGate({ onEnter, title, bullets }: Props) {
       )}
 
       {/* Floating gold dust (normal theme only) */}
-      {!spooky && (
+      {!spooky && !christmas && (
         <div className="pointer-events-none absolute inset-0">
           {Array.from({ length: 18 }).map((_, i) => (
             <span
@@ -142,11 +146,11 @@ export function LionsDenGate({ onEnter, title, bullets }: Props) {
       <div
         className={`relative z-10 flex flex-col items-center px-6 text-center transition-all duration-700 ${
           mounted && !entering ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-        } ${entering ? "scale-105" : ""}`}
+        } ${entering ? "scale-105" : ""} ${christmas ? "christmas-entry-content" : ""}`}
       >
         {/* Crest with pulsing glow */}
         <div className="relative mb-8">
-          <div
+          {!christmas && <div
             className="absolute inset-0 rounded-full"
             style={{
               boxShadow: spooky
@@ -154,7 +158,7 @@ export function LionsDenGate({ onEnter, title, bullets }: Props) {
                 : "0 0 80px 20px hsl(var(--primary) / 0.35)",
               animation: spooky ? "lions-flicker 3.5s ease-in-out infinite" : "lions-pulse 3s ease-in-out infinite",
             }}
-          />
+          />}
           <img
             src={clubLogo}
             alt="PAFC crest"
@@ -173,7 +177,9 @@ export function LionsDenGate({ onEnter, title, bullets }: Props) {
             spooky ? "ld-headline" : ""
           }`}
         >
-          {headline ? (
+          {christmas ? (
+            <span className="christmas-greeting-title">Merry Christmas</span>
+          ) : headline ? (
             headline.split(/\s+/).length > 1 ? (
               <>
                 {headline.split(/\s+/).slice(0, -1).join(" ")}
@@ -191,9 +197,10 @@ export function LionsDenGate({ onEnter, title, bullets }: Props) {
             </>
           )}
         </h1>
+        {christmas && <p className="christmas-greeting-signature">Love PAFC</p>}
 
         <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
-          {items.length > 0 ? "Here's what's new inside the den." : spooky ? "Something stirs in the den this Halloween night. Tap below if you dare." : "A new matchday version is ready. Tap below to enter the latest experience."}
+          {christmas ? "To all our players, families and friends." : items.length > 0 ? "Here's what's new inside the den." : spooky ? "Something stirs in the den this Halloween night. Tap below if you dare." : "A new matchday version is ready. Tap below to enter the latest experience."}
         </p>
 
         {items.length > 0 && (
@@ -219,14 +226,14 @@ export function LionsDenGate({ onEnter, title, bullets }: Props) {
 
 
         {/* Enter button */}
-        <button
+        <Button
           onClick={handleEnter}
           disabled={entering}
-          className="group relative mt-10 inline-flex items-center gap-3 overflow-hidden rounded-full bg-primary px-10 py-4 font-display text-base font-bold uppercase tracking-[0.3em] text-primary-foreground transition-all hover:scale-105 hover:shadow-[0_0_40px_hsl(var(--primary)/0.5)] disabled:opacity-70 sm:text-lg"
+          className="group relative mt-10 h-auto inline-flex items-center gap-3 overflow-hidden rounded-full bg-primary px-10 py-4 font-display text-base font-bold uppercase tracking-[0.3em] text-primary-foreground transition-all hover:scale-105 hover:shadow-[0_0_40px_hsl(var(--primary)/0.5)] disabled:opacity-70 sm:text-lg"
         >
           {/* Shimmer */}
           <span
-            className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-1000 group-hover:translate-x-full"
+            className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-foreground/30 to-transparent transition-transform duration-1000 group-hover:translate-x-full"
             aria-hidden
           />
           <span className="relative">{entering ? "Entering…" : "Enter"}</span>
@@ -235,12 +242,13 @@ export function LionsDenGate({ onEnter, title, bullets }: Props) {
               entering ? "translate-x-2" : "group-hover:translate-x-1"
             }`}
           />
-        </button>
+        </Button>
 
         <div className="mt-6 text-[10px] font-display uppercase tracking-[0.3em] text-muted-foreground/60">
           Loading the latest version
         </div>
       </div>
+      {christmas && <ChristmasScenery placement="bottom" />}
 
       <style>{`
         @keyframes lions-pulse {

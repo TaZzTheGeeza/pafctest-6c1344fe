@@ -7,18 +7,20 @@ import { usePresentationEnabled } from "@/hooks/usePresentationEnabled";
 import { useTournamentEnabled } from "@/hooks/useTournamentEnabled";
 import { useSeasonalTheme } from "@/hooks/useSeasonalTheme";
 import remembrancePoppy from "@/assets/seasonal/remembrance-poppy.png";
+import { ChristmasScenery } from "@/components/ChristmasScenery";
 
 export function HeroSection() {
   const { enabled: presentationEnabled } = usePresentationEnabled();
   const { enabled: tournamentEnabled } = useTournamentEnabled();
   const { theme } = useSeasonalTheme();
   return (
-    <section className="relative min-h-[90vh] flex items-end justify-center overflow-hidden">
+    <section className={`relative min-h-[90vh] flex items-end justify-center overflow-hidden ${theme === "christmas" ? "christmas-home" : ""}`}>
       <div
         className="absolute inset-0 bg-cover"
         style={{ backgroundImage: `url(${heroBg})`, backgroundPosition: 'center 15%' }}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/30 to-background/95" />
+      {theme === "christmas" && <ChristmasScenery placement="top" />}
 
       <div className="relative z-10 container mx-auto px-4 text-center pb-16">
         <motion.div
@@ -28,6 +30,12 @@ export function HeroSection() {
           className="flex flex-col items-center"
         >
           {theme === "remembrance" && <img src={remembrancePoppy} alt="Remembrance poppy" width={512} height={512} className="remembrance-hero-poppy" />}
+          {theme === "christmas" && (
+            <div className="christmas-greeting">
+              <p className="christmas-greeting-title">Merry Christmas</p>
+              <p className="christmas-greeting-signature">Love PAFC</p>
+            </div>
+          )}
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold font-display mb-2 mt-8 tracking-tight">
             <span className="text-gold-gradient text-center">PETERBOROUGH</span>
             <br />
