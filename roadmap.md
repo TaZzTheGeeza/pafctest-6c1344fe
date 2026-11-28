@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Correct five SEO findings: headings/labels, page metadata, club/product/article schemas, llms.txt and sitemap; verified ten public pages, 21 products and 36 sitemap URLs; article checked with intercepted sample because no published articles exist
+- [ ] Complete route-specific social previews; blocked on approval to upgrade to server-rendered pages, since social crawlers only read this app's static homepage metadata
+
 - [x] Fix disappearing U14 availability caused by the 1,000-row API cap; verified all 1,021 U14 Black responses load, save/reload works on mobile, U8 still loads and temporary response was removed
 
 - [x] Add a clearly festive Christmas entrance and homepage greeting with artwork kept away from buttons; verified entrance, homepage and donation link on mobile, tablet and desktop

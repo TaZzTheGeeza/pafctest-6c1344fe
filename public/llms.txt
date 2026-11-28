@@ -1,0 +1,23 @@
+# Peterborough Athletic FC
+
+> PAFC, The Lions, is an FA Accredited grassroots football club in Peterborough, established in 2020.
+
+## Club
+
+- [About the club](https://www.pa-fc.uk/club-info): Club values, coaching and community football.
+- [Teams](https://www.pa-fc.uk/teams): Junior and youth teams.
+- [News](https://www.pa-fc.uk/news): Club news and matchday programmes.
+- [Events](https://www.pa-fc.uk/events): Club fixtures and events calendar.
+- [Safeguarding](https://www.pa-fc.uk/safeguarding): Player welfare and reporting concerns.
+- [Contact](https://www.pa-fc.uk/contact): Joining, sponsorship and club enquiries.
+
+## Support the club
+
+- [Club shop](https://www.pa-fc.uk/shop): Official kit and merchandise.
+- [NICU Christmas collection](https://www.pa-fc.uk/nicu-christmas): Christmas donations and fundraising for Peterborough NICU.
+- [Sponsors](https://www.pa-fc.uk/sponsors): Businesses supporting the club.
+
+## Optional
+
+- [PAFC TV](https://www.pa-fc.uk/pafc-tv): Club videos and highlights.
+- [Gallery](https://www.pa-fc.uk/gallery): Public club photo galleries.

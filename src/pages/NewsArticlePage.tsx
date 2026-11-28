@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import DOMPurify from "dompurify";
+import { SEO } from "@/components/SEO";
 
 export default function NewsArticlePage() {
   const { slug } = useParams<{ slug: string }>();
@@ -18,10 +19,11 @@ export default function NewsArticlePage() {
   const { data: article, isLoading, error } = useQuery({
     queryKey: ["news-article", slug],
     queryFn: async () => {
+      if (!slug) return null;
       const { data, error } = await supabase
         .from("news_articles")
         .select("*")
-        .eq("slug", slug!)
+        .eq("slug", slug)
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -51,9 +53,31 @@ export default function NewsArticlePage() {
   if (!article || error) return <Navigate to="/news" replace />;
 
   const canEditThis = isAdmin || (isNewsEditor && user?.id === article.author_id);
+  const articleUrl = `https://www.pa-fc.uk/news/${encodeURIComponent(article.slug)}`;
+  const description = article.excerpt || `${article.title}. Club news from Peterborough Athletic FC, The Lions.`;
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEO
+        title={`${article.title} | PAFC News`}
+        description={description}
+        path={`/news/${article.slug}`}
+        type="article"
+        noindex={!article.is_published}
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "NewsArticle",
+          headline: article.title,
+          description,
+          url: articleUrl,
+          mainEntityOfPage: articleUrl,
+          ...(article.cover_image_url ? { image: article.cover_image_url } : {}),
+          ...(article.published_at ? { datePublished: article.published_at } : {}),
+          ...(article.updated_at ? { dateModified: article.updated_at } : {}),
+          author: { "@type": "Person", name: article.author_name },
+          publisher: { "@type": "SportsOrganization", name: "Peterborough Athletic FC", url: "https://www.pa-fc.uk/" },
+        }}
+      />
       <Navbar />
       <main className="flex-1 pt-28 pb-16">
         <article className="container mx-auto px-4 max-w-4xl">

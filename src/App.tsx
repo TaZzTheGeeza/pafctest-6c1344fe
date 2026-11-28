@@ -11,6 +11,7 @@ import { usePresence } from "@/hooks/usePresence";
 import { useEffect } from "react";
 import { FootballBackground } from "@/components/FootballBackground";
 import { SeasonalTheme } from "@/components/SeasonalTheme";
+import { RouteMetadata } from "@/components/RouteMetadata";
 
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { RoleGate } from "@/components/RoleGate";
@@ -107,6 +108,7 @@ function AppContent() {
   usePresence();
   return (
     <BrowserRouter>
+      <RouteMetadata />
       <ScrollToTop />
       <ForcePasswordChangeGate />
       

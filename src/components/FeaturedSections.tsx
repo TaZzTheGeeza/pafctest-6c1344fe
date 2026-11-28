@@ -23,9 +23,9 @@ export function FeaturedSections() {
           >
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full" />
             <Trophy className="h-10 w-10 text-primary mb-4" />
-            <h3 className="font-display text-2xl font-bold text-foreground mb-2">
+            <h2 className="font-display text-2xl font-bold text-foreground mb-2">
               Summer Tournament 2026
-            </h3>
+            </h2>
             <p className="text-muted-foreground text-sm mb-6 max-w-sm">
               Register your team for the annual PAFC tournament. All age groups welcome - compete for the cup!
             </p>

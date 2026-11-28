@@ -105,7 +105,31 @@ export default function ShopPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <SEO title="Club Shop | Peterborough Athletic FC Kit & Merch" description="Official Peterborough Athletic FC shop - kit, training wear, hoodies and merchandise. Support your local junior football club." keywords="Peterborough Athletic FC shop, PAFC kit, Peterborough football kit, junior football merchandise Peterborough, PAFC hoodies" path="/shop" />
+      <SEO title="Club Shop | Peterborough Athletic FC Kit & Merch" description="Official Peterborough Athletic FC shop - kit, training wear, hoodies and merchandise. Support your local junior football club." keywords="Peterborough Athletic FC shop, PAFC kit, Peterborough football kit, junior football merchandise Peterborough, PAFC hoodies" path="/shop"
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "PAFC Club Shop",
+          itemListElement: products.map((product, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "Product",
+              name: product.name,
+              sku: product.id,
+              ...(product.description ? { description: product.description } : {}),
+              ...(product.image_url ? { image: product.image_url } : {}),
+              brand: { "@type": "Brand", name: "Peterborough Athletic FC" },
+              offers: {
+                "@type": "Offer",
+                priceCurrency: "GBP",
+                price: (product.price_cents / 100).toFixed(2),
+                url: "https://www.pa-fc.uk/shop",
+                availability: shopOpen ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+              },
+            },
+          })),
+        }} />
       <Navbar />
       <main className="flex-1 pt-28 pb-16">
         <div className="container mx-auto px-4">

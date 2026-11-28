@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ChevronDown, Trophy, ShoppingBag, LogIn, Newspaper, CalendarDays, Image, Award, Clock, UserPlus, FileText, Shield, Info, Heart, MessageSquare, Settings, Youtube, User, Users, Sparkles } from "lucide-react";
 
 import { ShopCartDrawer } from "@/components/shop/ShopCartDrawer";
+import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/hub/NotificationBell";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTournamentEnabled } from "@/hooks/useTournamentEnabled";
@@ -256,9 +257,9 @@ export function Navbar() {
           </Link>
           <div className="flex items-center gap-3">
             <ShopCartDrawer />
-            <button onClick={() => setIsOpen(!isOpen)} className="text-foreground p-1">
+            <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)} aria-label={isOpen ? "Close menu" : "Open menu"} aria-expanded={isOpen} className="text-foreground">
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

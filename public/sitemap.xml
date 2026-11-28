@@ -19,4 +19,21 @@
   <url><loc>https://www.pa-fc.uk/results</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.pa-fc.uk/install</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://www.pa-fc.uk/wildcats</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.pa-fc.uk/nicu-christmas</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.pa-fc.uk/presentation</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.pa-fc.uk/teams/u6s</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u7s</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u8s-black</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u8s-gold</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u9s-black</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u9s-gold</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u10s</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u11s</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u12s-black</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u12s-gold</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u12s-white</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u13s</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u14s-black</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u14s-gold</loc></url>
+  <url><loc>https://www.pa-fc.uk/teams/u15s</loc></url>
 </urlset>
