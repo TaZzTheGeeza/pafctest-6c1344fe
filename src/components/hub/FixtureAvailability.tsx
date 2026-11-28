@@ -14,22 +14,15 @@ import { CoachFixturePanel } from "@/components/CoachFixturePanel";
 import { useVenueAddresses } from "@/hooks/useVenueAddresses";
 import { CLUB_TEAMS } from "@/lib/teamConfig";
 import { DeleteFixtureButton } from "./DeleteFixtureButton";
+import {
+  findAvailabilityResponse,
+  normalizeAvailabilityName,
+  type AvailabilityRecord,
+  type AvailabilityStatus,
+} from "@/lib/fixtureAvailability";
 
 interface Props {
   teamSlug: string;
-}
-
-type AvailabilityStatus = "available" | "unavailable" | "maybe" | "pending";
-
-interface AvailabilityRecord {
-  id: string;
-  team_slug: string;
-  fixture_date: string;
-  opponent: string;
-  user_id: string;
-  status: string;
-  note: string | null;
-  responding_for: string | null;
 }
 
 interface CustomEvent {
@@ -342,25 +335,15 @@ export function FixtureAvailability({ teamSlug }: Props) {
     }) => {
       const timestamp = new Date().toISOString();
 
-      const existingRecord = respondingFor
-        ? availability
-            .filter(
-              (record) =>
-                record.fixture_date === fixtureDate &&
-                record.opponent === opponent &&
-                normalizeName(record.responding_for) === normalizeName(respondingFor)
-            )
-            .sort((a, b) => Number(b.user_id === user!.id) - Number(a.user_id === user!.id))[0]
-        : availability.find(
-            (record) =>
-              record.fixture_date === fixtureDate &&
-              record.opponent === opponent &&
-              record.user_id === user!.id &&
-              !record.responding_for
-          );
+      const existingRecord = findAvailabilityResponse(availability, {
+        fixtureDate,
+        opponent,
+        respondingFor,
+        userId: user!.id,
+      });
 
       if (existingRecord) {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("fixture_availability")
           .update({
             user_id: user!.id,
@@ -368,9 +351,13 @@ export function FixtureAvailability({ teamSlug }: Props) {
             responding_for: respondingFor,
             updated_at: timestamp,
           })
-          .eq("id", existingRecord.id);
+          .eq("id", existingRecord.id)
+          .select("id");
 
         if (error) throw error;
+        if (!data || data.length === 0) {
+          throw new Error("The existing availability response could not be updated");
+        }
         return;
       }
 
@@ -386,7 +373,10 @@ export function FixtureAvailability({ teamSlug }: Props) {
 
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["fixture-availability", teamSlug] }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["fixture-availability", teamSlug] });
+      toast.success("Availability updated");
+    },
     onError: (err: any) => {
       console.error("Availability vote failed:", err);
       toast.error("Failed to save availability - please try again");
@@ -474,14 +464,13 @@ export function FixtureAvailability({ teamSlug }: Props) {
   }
 
   function getMyStatus(item: AvailabilityItem, respondingFor: string | null): AvailabilityStatus {
-    const record = availability.find(
-      (a) =>
-        a.fixture_date === item.date &&
-        a.opponent === item.opponent &&
-        a.user_id === user?.id &&
-        (a.responding_for || null) === respondingFor
-    );
-    return (record?.status as AvailabilityStatus) || "pending";
+    if (!user) return "pending";
+    return findAvailabilityResponse(availability, {
+      fixtureDate: item.date,
+      opponent: item.opponent,
+      respondingFor,
+      userId: user.id,
+    })?.status || "pending";
   }
 
   // Show child/player names where a parent voted on behalf of a child,
@@ -489,7 +478,7 @@ export function FixtureAvailability({ teamSlug }: Props) {
   // This keeps all votes visible while prioritising player names.
 
   function normalizeName(name: string | null | undefined) {
-    return (name || "").trim().toLowerCase().replace(/\s+/g, " ");
+    return normalizeAvailabilityName(name);
   }
 
   function getTeamSummary(item: AvailabilityItem) {

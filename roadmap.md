@@ -1,5 +1,6 @@
 # Roadmap
 
+- [ ] Fix parents' Hub availability responses not appearing or updating, including linked-parent access and confirmation
 - [ ] Verify match-report stats warning against live triggers; fix only if confirmed
 - [ ] Tighten six selected homework, role and homework-file access findings; verify intended access and update selected finding statuses
 
