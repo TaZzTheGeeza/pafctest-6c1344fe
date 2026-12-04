@@ -78,6 +78,11 @@ export async function fetchFaHtml(url: string, opts: FetchOpts = {}): Promise<st
             "Firecrawl Safe Mode is blocking fulltime.thefa.com - allow this site in the Firecrawl account settings";
           break;
         }
+        // Out of credits / credit limit: permanent until topped up, so stop retrying.
+        if (res.status === 402 || raw.includes("insufficient_credits") || raw.includes("Credit limit reached")) {
+          lastError = "Firecrawl has no credits left - fixtures cannot refresh until credits are added";
+          break;
+        }
         continue;
       }
       const json = JSON.parse(raw);
