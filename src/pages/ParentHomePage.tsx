@@ -8,6 +8,7 @@ import { SEO } from "@/components/SEO";
 import { useTeamFixtures } from "@/hooks/useTeamFixtures";
 import { normalizeClubTeamSlugs, CLUB_TEAMS } from "@/lib/teamConfig";
 import { KIT_STATUS_LABELS } from "@/lib/kitConfig";
+import { registeredGuardianIds } from "@/lib/parentChildren";
 import {
   Loader2, AlertCircle, Package, ShoppingBag, Shirt, CalendarDays,
   FileText, Settings, Wallet, CheckCircle2, MapPin, Bell, Trophy,
@@ -241,7 +242,7 @@ export default function ParentHomePage() {
         supabase.from("profiles").select("full_name").eq("id", user.id).single(),
         supabase
           .from("player_registrations")
-          .select("id, child_name, preferred_age_group, photo_url, consent_medical, consent_photography, declaration_confirmed, payment_status")
+          .select("id, guardian_id, child_name, preferred_age_group, photo_url, consent_medical, consent_photography, declaration_confirmed, payment_status")
           .or(
             user.email
               ? `user_id.eq.${user.id},email.eq.${user.email}`
@@ -258,6 +259,7 @@ export default function ParentHomePage() {
       setFirstName(fullName.split(" ")[0] || "there");
 
       const kids: Child[] = [];
+      const linkedGuardians = registeredGuardianIds(regsRes.data || []);
       const known = new Set<string>();
       const knownFirst = new Set<string>();
       const firstOf = (n: string) => n.trim().toLowerCase().split(/\s+/)[0] || "";
@@ -280,6 +282,7 @@ export default function ParentHomePage() {
         });
       }
       for (const g of guardiansRes.data || []) {
+        if (linkedGuardians.has(g.id)) continue;
         const name = (g.player_name || "").trim();
         if (!name || known.has(name.toLowerCase()) || knownFirst.has(firstOf(name))) continue;
         known.add(name.toLowerCase());
