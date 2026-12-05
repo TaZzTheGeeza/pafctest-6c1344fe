@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { fetchFaHtml } from "../_shared/faFetch.ts";
 import { isFixtureExcluded } from "../_shared/fixtureExclusions.ts";
+import { applyFixtureOverrides } from "../_shared/fixtureOverrides.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -183,8 +184,12 @@ Deno.serve(async (req) => {
     const { data: exclusions, error: exclusionsError } = await admin.from('fa_fixture_exclusions')
       .select('fixture_url, fixture_date, home_team, away_team').eq('fixture_url', fixtureUrl);
     if (exclusionsError) throw exclusionsError;
+    const { data: overrides, error: overridesError } = await admin.from('fa_fixture_overrides')
+      .select('*').eq('fixture_url', fixtureUrl);
+    if (overridesError) throw overridesError;
     const visibleFixtures = (list: unknown) => notTraining(list).filter((fixture) =>
       !isFixtureExcluded(fixture, fixtureUrl, exclusions ?? []));
+    const deliver = (list: unknown) => applyFixtureOverrides(visibleFixtures(list), fixtureUrl, overrides ?? []);
     const cacheKey = `${fixtureUrl}::${resultUrl ?? ''}`;
     const FRESH_MS = 1000 * 60 * 60 * 6; // 6 hours
 
@@ -288,7 +293,7 @@ Deno.serve(async (req) => {
         );
       }
       return new Response(
-        JSON.stringify({ success: true, team, fixtures: visibleFixtures(cached.fixtures), results: notTraining(cached.results), cached: true, stale }),
+        JSON.stringify({ success: true, team, fixtures: deliver(cached.fixtures), results: deliver(cached.results), cached: true, stale }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -297,7 +302,7 @@ Deno.serve(async (req) => {
     const { fixtures, results } = await refresh(30_000);
 
     return new Response(
-      JSON.stringify({ success: true, team, fixtures: visibleFixtures(fixtures), results }),
+      JSON.stringify({ success: true, team, fixtures: deliver(fixtures), results: deliver(results) }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 

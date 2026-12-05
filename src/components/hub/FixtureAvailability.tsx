@@ -14,6 +14,7 @@ import { CoachFixturePanel } from "@/components/CoachFixturePanel";
 import { useVenueAddresses } from "@/hooks/useVenueAddresses";
 import { CLUB_TEAMS, clubTeamQuerySlugs, normalizeClubTeamSlugs } from "@/lib/teamConfig";
 import { DeleteFixtureButton } from "./DeleteFixtureButton";
+import { EditFAFixtureButton } from "./EditFAFixtureButton";
 import {
   findAvailabilityResponse,
   loadAllAvailability,
@@ -725,6 +726,7 @@ export function FixtureAvailability({ teamSlug }: Props) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                {item.fixture && <EditFAFixtureButton teamSlug={teamSlug} fixture={item.fixture} />}
                 {item.fixture && <DeleteFixtureButton teamSlug={teamSlug} fixture={item.fixture} />}
                 {getPublishedLineup(item) && (
                   <button

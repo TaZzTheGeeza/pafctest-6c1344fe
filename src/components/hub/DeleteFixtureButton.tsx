@@ -20,9 +20,10 @@ export function DeleteFixtureButton({ teamSlug, fixture }: { teamSlug: string; f
   const remove = async () => {
     setSaving(true);
     try {
+      const source = fixture.sourceFixture ?? fixture;
       const { error } = await supabase.from("fa_fixture_exclusions").insert({
-        fixture_url: config.fixtureUrl, fixture_date: fixture.date,
-        home_team: fixture.homeTeam, away_team: fixture.awayTeam, created_by: user.id,
+        fixture_url: config.fixtureUrl, fixture_date: source.date,
+        home_team: source.homeTeam, away_team: source.awayTeam, created_by: user.id,
       });
       if (error && error.code !== "23505") throw error;
       await queryClient.invalidateQueries({ queryKey: ["fa-fixtures"] });

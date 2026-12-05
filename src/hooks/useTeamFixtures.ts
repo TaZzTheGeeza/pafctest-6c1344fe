@@ -16,6 +16,7 @@ export interface FAFixture {
   type: "fixture" | "result";
   homeScore?: number;
   awayScore?: number;
+  sourceFixture?: { date: string; homeTeam: string; awayTeam: string };
 }
 
 export interface FATeamData {
@@ -85,7 +86,7 @@ export function useTeamFixtures(
 ) {
   return useQuery({
     queryKey: ["fa-fixtures", slug, options?.includeHistory ? "history" : "live"],
-    queryFn: () => fetchTeamFixtures(slug!, options),
+    queryFn: () => slug ? fetchTeamFixtures(slug, options) : Promise.resolve(null),
     enabled: !!slug,
     staleTime: 1000 * 60 * 30, // 30 minutes cache
     retry: 1,

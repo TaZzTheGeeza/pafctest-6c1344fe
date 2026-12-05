@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add full FA fixture editing with persistent local overrides and preserved availability; verified two edits and reloads on mobile, desktop and unrelated-team rejection; removed temporary test data.
+
 - [x] Correct five SEO findings: headings/labels, page metadata, club/product/article schemas, llms.txt and sitemap; verified ten public pages, 21 products and 36 sitemap URLs; article checked with intercepted sample because no published articles exist
 - [ ] Complete route-specific social previews; blocked on approval to upgrade to server-rendered pages, since social crawlers only read this app's static homepage metadata
 
