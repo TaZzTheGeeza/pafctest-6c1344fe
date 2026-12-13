@@ -21,3 +21,5 @@ project_id = "scfiodwfvpjqgfmekqwg"
     verify_jwt = false
   [functions.match-report-reminders]
     verify_jwt = false
+  [functions.sync-fa-pitch-bookings]
+    verify_jwt = false

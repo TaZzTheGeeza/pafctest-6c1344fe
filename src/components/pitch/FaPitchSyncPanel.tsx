@@ -1,6 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { faTeamConfigs } from "@/lib/faFixtureConfig";
 import { toast } from "sonner";
 import { Loader2, RefreshCw, AlertTriangle, CheckCircle2, Eye, CalendarPlus } from "lucide-react";
 import { format as fmtDate, parseISO } from "date-fns";
@@ -34,6 +33,9 @@ interface SyncResult {
   homeFixturesFound: number;
   created: RawItem[];
   alreadySynced: { team: string; opponent: string; kickOff: string }[];
+  moved?: (RawItem & { from: string; timeChanged: boolean })[];
+  released?: { team: string; opponent: string | null; kickOff: string; pitch: string }[];
+  reopened?: RawItem[];
   clashes: RawItem[];
   skipped: { team: string; reason: string; detail?: string }[];
   pitches?: PitchRow[];
@@ -72,15 +74,14 @@ export function FaPitchSyncPanel({ onSynced }: { onSynced?: () => void }) {
 
   const selectedCount = drafts.filter((d) => d.selected).length;
 
-  async function run(dryRun: boolean) {
+  // Show what is out of step as soon as the page opens - the check only reads saved fixtures.
+  useEffect(() => { run(true, true); }, []);
+
+  async function run(dryRun: boolean, quiet = false) {
     setBusy(dryRun ? "preview" : "sync");
     try {
-      const teams = faTeamConfigs
-        .filter((c) => c.fixtureUrl)
-        .map((c) => ({ team: c.team, slug: c.slug, fixtureUrl: c.fixtureUrl }));
-
       const { data, error } = await supabase.functions.invoke("sync-fa-pitch-bookings", {
-        body: { teams, dryRun },
+        body: { dryRun },
       });
       if (error) throw error;
       if (!data?.success) throw new Error(data?.error || "Sync failed");
@@ -90,14 +91,15 @@ export function FaPitchSyncPanel({ onSynced }: { onSynced?: () => void }) {
       setPitches(res.pitches || []);
       setDrafts(buildDrafts(res));
 
+      const changes = (res.moved?.length || 0) + (res.released?.length || 0) + (res.reopened?.length || 0);
       if (dryRun) {
-        toast.success(`Preview: ${res.created.length} bookable, ${res.clashes.length} clash(es)`);
+        if (!quiet) toast.success(`Preview: ${res.created.length} to book, ${changes} to update, ${res.clashes.length} clash(es)`);
       } else {
-        toast.success(`${res.created.length} booking request(s) created`);
+        toast.success(`${res.created.length} booking request(s) created, ${changes} booking(s) updated`);
         onSynced?.();
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Sync failed");
+      if (!quiet) toast.error(e instanceof Error ? e.message : "Sync failed");
     } finally {
       setBusy(null);
     }
@@ -236,9 +238,10 @@ export function FaPitchSyncPanel({ onSynced }: { onSynced?: () => void }) {
         <div>
           <h2 className="font-display text-sm uppercase tracking-wider">FA fixture sync</h2>
           <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-            Pulls every team's home fixtures from FA Full-Time, sizes the pitch by age group
-            (U8/U9 5v5, U10/U11 7v7, U12/U13 9v9, U14/U15 11v11) and raises booking requests.
-            Preview first, then pick pitches / kick-off times for anything that clashes.
+            Checks pitch bookings against the fixtures every team sees in the Hub, including edited and
+            cancelled games. New home fixtures raise a request sized by age group (U8/U9 5v5, U10/U11 7v7,
+            U12/U13 9v9, U14/U15 11v11), bookings follow kick-off changes and cancelled games free their pitch.
+            This also runs by itself every hour.
           </p>
         </div>
         <div className="flex gap-2">
@@ -276,7 +279,38 @@ export function FaPitchSyncPanel({ onSynced }: { onSynced?: () => void }) {
             <Pill label={`${result.created.length} ${result.dryRun ? "bookable" : "created"}`} tone="good" />
             <Pill label={`${result.alreadySynced.length} already synced`} />
             <Pill label={`${result.clashes.length} clashes`} tone={result.clashes.length ? "bad" : undefined} />
+            {(result.moved?.length || 0) > 0 && <Pill label={`${result.moved!.length} ${result.dryRun ? "to update" : "updated"}`} tone="good" />}
+            {(result.released?.length || 0) > 0 && <Pill label={`${result.released!.length} ${result.dryRun ? "to release" : "released"}`} />}
+            {(result.reopened?.length || 0) > 0 && <Pill label={`${result.reopened!.length} reopened`} />}
           </div>
+
+          {((result.moved?.length || 0) + (result.released?.length || 0) + (result.reopened?.length || 0)) > 0 && (
+            <div className="border border-border rounded-lg p-3">
+              <div className="font-display uppercase tracking-wider mb-2 text-primary">
+                {result.dryRun ? "Bookings out of step with fixtures" : "Bookings brought in line with fixtures"}
+              </div>
+              <ul className="space-y-1">
+                {result.moved?.map((m, i) => (
+                  <li key={`m${i}`} className="text-muted-foreground">
+                    <span className="text-foreground font-medium">{m.team}</span> vs {m.opponent} · pitch {m.pitch} ·{" "}
+                    {m.timeChanged ? `${kick(m.from)} moves to ${kick(m.kickOff)}` : `${kick(m.kickOff)} · opponent changed`}
+                    {m.conflictsWith?.length ? <span className="text-destructive"> · clashes with {m.conflictsWith.join(", ")}</span> : null}
+                  </li>
+                ))}
+                {result.released?.map((r, i) => (
+                  <li key={`r${i}`} className="text-muted-foreground">
+                    <span className="text-foreground font-medium">{r.team}</span> vs {r.opponent || "TBC"} · {kick(r.kickOff)} · no longer a home fixture, pitch {r.pitch} freed
+                  </li>
+                ))}
+                {result.reopened?.map((r, i) => (
+                  <li key={`o${i}`} className="text-muted-foreground">
+                    <span className="text-foreground font-medium">{r.team}</span> vs {r.opponent} · {kick(r.kickOff)} · slot is now free, back in Pending
+                  </li>
+                ))}
+              </ul>
+              {result.dryRun && <p className="mt-2 text-muted-foreground">Press Auto-sync all to apply these now.</p>}
+            </div>
+          )}
 
           {clashDrafts.length > 0 && (
             <div className="border border-destructive/40 rounded-lg p-3 space-y-2">
