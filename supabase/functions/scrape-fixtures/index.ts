@@ -143,16 +143,22 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
   let isAuthed = false;
+  let userId: string | null = null;
   if (authHeader.startsWith('Bearer ')) {
     const token = authHeader.replace('Bearer ', '');
     const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } });
-    const { data: claims } = await userClient.auth.getClaims(token);
-    isAuthed = !!claims?.claims?.sub;
+    try {
+      const { data: claims } = await userClient.auth.getClaims(token);
+      userId = (claims?.claims?.sub as string | undefined) ?? null;
+    } catch {
+      userId = null; // not a user token (e.g. the scheduled job's secret)
+    }
+    isAuthed = !!userId;
   }
 
 
   try {
-    const { fixtureUrl, resultUrl, team } = await req.json();
+    const { fixtureUrl, resultUrl, team, force } = await req.json();
 
     if (!fixtureUrl) {
       return new Response(
@@ -275,6 +281,31 @@ Deno.serve(async (req) => {
     };
 
 
+    // Admins and coaches can ask for an immediate re-read (used when the FA
+    // publishes a new batch of fixtures) instead of waiting for the cache to age.
+    const cronSecret = Deno.env.get('CRON_SECRET');
+    const bearer = authHeader.replace('Bearer ', '').trim();
+    const scheduled = !!bearer && ((!!cronSecret && bearer === cronSecret) || bearer === serviceKey);
+    if (force === true && (userId || scheduled)) {
+      let allowed = scheduled;
+      if (!allowed && userId) {
+        const { data: roles } = await admin.from('user_roles').select('role').eq('user_id', userId);
+        allowed = (roles ?? []).some((r: { role: string }) =>
+          ['admin', 'coach', 'fixture_secretary'].includes(r.role));
+      }
+      if (!allowed) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Only admins and coaches can force a refresh' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      const fresh = await refresh(100_000);
+      return new Response(
+        JSON.stringify({ success: true, team, fixtures: deliver(fresh.fixtures), results: deliver(fresh.results), refreshed: !fresh.fetchFailed }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Any cached copy is served instantly. If it is stale we refresh in the
     // background so the user never waits on the FA site / Firecrawl.
     if (cached) {
@@ -282,13 +313,13 @@ Deno.serve(async (req) => {
       if (stale && isAuthed) {
         // @ts-ignore EdgeRuntime is provided by the edge runtime
         // Teams refresh in the same window, which trips Firecrawl's shared rate limit.
-        // Stagger each background refresh and give it a much larger budget so retries
-        // can actually wait out the advertised 429 window.
-        const stagger = Math.floor(Math.random() * 150_000);
+        // Stagger each background refresh, but keep stagger + budget inside the
+        // worker's lifetime (about 200s) or the refresh is cut off unfinished.
+        const stagger = Math.floor(Math.random() * 45_000);
         EdgeRuntime.waitUntil(
           (async () => {
             await new Promise((r) => setTimeout(r, stagger));
-            await refresh(240_000);
+            await refresh(130_000);
           })().catch((e) => console.warn('Background refresh failed:', e)),
         );
       }
