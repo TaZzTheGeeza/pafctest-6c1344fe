@@ -120,6 +120,13 @@
       "when": 1796482500645,
       "tag": "0016_sync_linked_registration_child_name",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797594362861,
+      "tag": "0017_tighten_open_access_rules",
+      "breakpoints": true
     }
   ]
 }
