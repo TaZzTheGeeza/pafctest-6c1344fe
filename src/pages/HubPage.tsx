@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -114,6 +114,7 @@ const playerHubItems = [
 
 export default function HubPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "chat");
   const [activeTeam, setActiveTeam] = useState<string | null>(searchParams.get("team") || null);
   const [myTeams, setMyTeams] = useState<string[]>([]);
@@ -341,7 +342,7 @@ export default function HubPage() {
               <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h2 className="font-display text-lg font-bold text-foreground mb-2">Sign in to access PAFC Hub</h2>
               <p className="text-sm text-muted-foreground mb-4">You need to be signed in to use your team's private area.</p>
-              <Link to="/auth" className="inline-block bg-primary text-primary-foreground rounded-lg px-6 py-2.5 font-display text-sm tracking-wider hover:bg-primary/90 transition-colors">
+              <Link to={`/auth?redirect=${encodeURIComponent(`/hub${location.search}`)}`} className="inline-block bg-primary text-primary-foreground rounded-lg px-6 py-2.5 font-display text-sm tracking-wider hover:bg-primary/90 transition-colors">
                 Sign In
               </Link>
             </div>

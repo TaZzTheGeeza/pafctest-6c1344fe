@@ -30,7 +30,7 @@ export default function AuthPage() {
   const navigate = useNavigate();
   const redirectTo = searchParams.get("redirect") || "/parent-home";
   const inviteToken = searchParams.get("invite");
-  const inviteTeamSlugParam = searchParams.get("team") || getInviteTeamFromRedirect(redirectTo);
+  const inviteTeamSlugParam = searchParams.get("team") || (inviteToken ? getInviteTeamFromRedirect(redirectTo) : null);
   const inviteTeamNameParam = searchParams.get("teamName");
   const fallbackInviteTeamName = inviteTeamNameParam || (inviteTeamSlugParam ? TEAM_NAMES[inviteTeamSlugParam] || inviteTeamSlugParam : null);
   const hasInviteContext = Boolean(inviteToken || inviteTeamSlugParam || fallbackInviteTeamName);
@@ -316,7 +316,7 @@ export default function AuthPage() {
                 type="button"
                 onClick={async () => {
                   const { error } = await lovable.auth.signInWithOAuth("google", {
-                    redirect_uri: window.location.origin,
+                    redirect_uri: `${window.location.origin}/auth?${searchParams.toString()}`,
                   });
                   if (error) toast.error(error.message);
                 }}
@@ -335,7 +335,7 @@ export default function AuthPage() {
                 type="button"
                 onClick={async () => {
                   const { error } = await lovable.auth.signInWithOAuth("apple", {
-                    redirect_uri: window.location.origin,
+                    redirect_uri: `${window.location.origin}/auth?${searchParams.toString()}`,
                   });
                   if (error) toast.error(error.message);
                 }}
