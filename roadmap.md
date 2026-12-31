@@ -60,5 +60,5 @@
 
 ## Ask Ben
 - [x] Site-wide Ask Ben helper with page-aware questions, parent how-tos and Grassroots Cup help; real answers checked on desktop and phone.
-- [ ] Live hand-over test (saves to Messages and alerts all 3 admins in-app, email and push); waits on Ben saying yes to a test alert.
+- [x] Live hand-over test: saved to Messages with the chat, 3 in-app alerts and 3 emails recorded as sent; push delivery to phones not confirmed.
 - [ ] Later ideas: route hand-overs by topic, a "teach Ben" page, unanswered-questions list, Dashboard on/off switch.
