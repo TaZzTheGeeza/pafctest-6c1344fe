@@ -207,7 +207,7 @@ const TournamentPage = () => {
   const ageGroupDetails: Record<string, { date: string; format: string }> = {
     "U7": { date: "Saturday 12th June 2027", format: "5v5" },
     "U8": { date: "Saturday 12th June 2027", format: "5v5" },
-    "U9": { date: "Sunday 13th June 2027", format: "7v7" },
+    "U9": { date: "Sunday 13th June 2027", format: "5v5" },
     "U10": { date: "Sunday 13th June 2027", format: "7v7" },
     "U11": { date: "Saturday 19th June 2027", format: "7v7" },
     "U12": { date: "Saturday 19th June 2027", format: "7v7" },
@@ -392,8 +392,8 @@ const TournamentPage = () => {
                     <CardHeader><CardTitle className="text-lg flex items-center gap-2"><Trophy className="h-5 w-5 text-primary" />Match Format</CardTitle></CardHeader>
                     <CardContent className="space-y-3 text-sm">
                       <p><strong>Duration:</strong> Two 7-minute halves · 1-minute half time</p>
-                      <p><strong>5v5:</strong> U7 & U8 (max 10 players per team)</p>
-                      <p><strong>7v7:</strong> U9, U10, U11, U12, U13 & U14 (max 10 players per team)</p>
+                      <p><strong>5v5:</strong> U7, U8 & U9 (max 10 players per team)</p>
+                      <p><strong>7v7:</strong> U10, U11, U12, U13 & U14 (max 10 players per team)</p>
                       <p><strong>Progression:</strong> Top 2 from each group → Semi-Finals → Final</p>
                       <p><strong>Tiebreaker:</strong> Goal difference, then 3 penalties each</p>
                       <p className="text-muted-foreground">No 3rd/4th place play-off</p>
