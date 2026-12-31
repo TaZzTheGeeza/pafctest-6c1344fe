@@ -127,6 +127,13 @@
       "when": 1797594362861,
       "tag": "0017_tighten_open_access_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798713962053,
+      "tag": "0018_tournament_team_eligibility",
+      "breakpoints": true
     }
   ]
 }

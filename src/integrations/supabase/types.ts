@@ -3886,6 +3886,61 @@ export type Database = {
           },
         ]
       }
+      tournament_team_eligibility: {
+        Row: {
+          created_at: string
+          notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rules_accepted_at: string | null
+          status: string
+          team_id: string
+          team_sheet_name: string | null
+          team_sheet_path: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rules_accepted_at?: string | null
+          status?: string
+          team_id: string
+          team_sheet_name?: string | null
+          team_sheet_path?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rules_accepted_at?: string | null
+          status?: string
+          team_id?: string
+          team_sheet_name?: string | null
+          team_sheet_path?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_team_eligibility_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: true
+            referencedRelation: "tournament_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_team_eligibility_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: true
+            referencedRelation: "tournament_teams_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_team_players: {
         Row: {
           created_at: string

@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Trophy, Users, Calendar, MapPin, ClipboardList, Megaphone, Shield, Clock, PoundSterling, CheckCircle, Loader2, AlertTriangle, Phone, Mail, Award, Utensils, Dog, Info, Camera } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { TournamentEntryForm } from "@/components/tournament/TournamentEntryForm";
+import { KEY_RULE, KEY_RULE_DETAIL, RULE_SECTIONS } from "@/lib/grassrootsCupRules";
 import { TournamentPhotoGallery } from "@/components/tournament/TournamentPhotoGallery";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -296,6 +297,9 @@ const TournamentPage = () => {
                         <SelectItem value="fixtures">Fixtures</SelectItem>
                         <SelectItem value="knockout">Knockout</SelectItem>
                         <SelectItem value="photos">Photos</SelectItem>
+                        {(activeTournament as any)?.entries_open !== false && (
+                          <SelectItem value="register">Enter a Team</SelectItem>
+                        )}
                       </SelectContent>
                   </Select>
                 </div>
@@ -421,60 +425,19 @@ const TournamentPage = () => {
                 <Card>
                   <CardHeader><CardTitle className="text-lg flex items-center gap-2"><ClipboardList className="h-5 w-5 text-primary" />Full Tournament Rules</CardTitle></CardHeader>
                   <CardContent>
-                    <Accordion type="single" collapsible>
-                      <AccordionItem value="match-rules">
-                        <AccordionTrigger className="text-sm font-semibold">⚽ Match Day Rules</AccordionTrigger>
-                        <AccordionContent className="space-y-2 text-sm text-muted-foreground">
-                          <p>• Kit clashes: Away team must wear bibs</p>
-                          <p>• Home team supplies match ball (Size 3 for U7-U10, Size 4 for U11-U14)</p>
-                          <p>• Shin pads are mandatory</p>
-                          <p>• Roll-on, roll-off substitutions (unlimited)</p>
-                          <p>• No offside rule for any age group</p>
-                          <p>• All free kicks are direct</p>
-                          <p>• Goalkeepers CAN kick from hands</p>
-                          <p>• Back pass rule in place for all age groups</p>
-                          <p>• Kick-off decided by Rock-Paper-Scissors</p>
-                        </AccordionContent>
-                      </AccordionItem>
-                      <AccordionItem value="younger-rules">
-                        <AccordionTrigger className="text-sm font-semibold">👦 U7-U10 Specific Rules</AccordionTrigger>
-                        <AccordionContent className="space-y-2 text-sm text-muted-foreground">
-                          <p>• Must take kick ins or dribble ins</p>
-                          <p>• No shooting direct from a kick in</p>
-                          <p>• No deliberate heading</p>
-                          <p>• Must retreat to halfway line on opposition goal kicks</p>
-                        </AccordionContent>
-                      </AccordionItem>
-                      <AccordionItem value="eligibility">
-                        <AccordionTrigger className="text-sm font-semibold">📋 Player Eligibility</AccordionTrigger>
-                        <AccordionContent className="space-y-2 text-sm text-muted-foreground">
-                          <p>• Players must play in the age group they played in for 2025/26 season</p>
-                          <p>• Only registered players from 2025/26 can play</p>
-                          <p>• Maximum 2 guest players allowed per team (proof of age required)</p>
-                          <p>• No player may play for more than one team on the day</p>
-                          <p>• Max squad size: 10 players per team</p>
-                          <p>• A child who has not reached age 6 shall not play</p>
-                        </AccordionContent>
-                      </AccordionItem>
-                      <AccordionItem value="discipline">
-                        <AccordionTrigger className="text-sm font-semibold">🟨 Discipline & Conduct</AccordionTrigger>
-                        <AccordionContent className="space-y-2 text-sm text-muted-foreground">
-                          <p>• Yellow and red card system in place</p>
-                          <p>• Red card (straight or 2 yellows) = suspended for rest of tournament</p>
-                          <p>• Zero-tolerance approach to abusive, aggressive, or threatening behaviour</p>
-                          <p>• Referee decisions are final and must be respected</p>
-                          <p>• FA Respect and Safeguarding Codes of Conduct apply</p>
-                          <p>• Serious incidents reported to authorities including police if necessary</p>
-                        </AccordionContent>
-                      </AccordionItem>
-                      <AccordionItem value="results">
-                        <AccordionTrigger className="text-sm font-semibold">📊 Results & Updates</AccordionTrigger>
-                        <AccordionContent className="space-y-2 text-sm text-muted-foreground">
-                          <p>• Referees bring result slips to Registration Gazebo after each match</p>
-                          <p>• Results entered and league tables updated live</p>
-                          <p>• Each age group will have a WhatsApp group for results & table updates</p>
-                        </AccordionContent>
-                      </AccordionItem>
+                    <div className="rounded-lg border-2 border-primary bg-primary/10 p-4 mb-2">
+                      <p className="font-display font-bold uppercase text-lg leading-tight">{KEY_RULE}</p>
+                      <p className="text-sm text-muted-foreground mt-1">{KEY_RULE_DETAIL}</p>
+                    </div>
+                    <Accordion type="single" collapsible defaultValue="eligibility">
+                      {RULE_SECTIONS.map(section => (
+                        <AccordionItem key={section.id} value={section.id}>
+                          <AccordionTrigger className="text-sm font-semibold">{section.title}</AccordionTrigger>
+                          <AccordionContent className="space-y-2 text-sm text-muted-foreground">
+                            {section.rules.map(rule => <p key={rule}>• {rule}</p>)}
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
                     </Accordion>
                   </CardContent>
                 </Card>

@@ -7,7 +7,11 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Shield, Loader2, ChevronRight, ChevronLeft, Users, ClipboardList, UserPlus } from "lucide-react";
+import { Shield, Loader2, ChevronRight, ChevronLeft, Users, ClipboardList, UserPlus, BadgeCheck, FileUp, FileCheck2, X } from "lucide-react";
+import {
+  CUP_NAME, CUP_TAGLINE, KEY_RULE, KEY_RULE_DETAIL, RULE_SECTIONS, RULE_ACCEPTANCES,
+  TEAM_SHEET_BUCKET, TEAM_SHEET_TYPES, allRulesAccepted, teamSheetError,
+} from "@/lib/grassrootsCupRules";
 import { DateInput } from "@/components/ui/date-input";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -31,13 +35,17 @@ interface PlayerEntry {
 
 const EMPTY_PLAYER = (): PlayerEntry => ({ player_name: "", date_of_birth: "" });
 
-const stepLabels = ["Club Details", "Team Sheet", "Squad List", "Review & Pay"];
+const stepLabels = ["Cup Rules", "Club Details", "Team Details", "Squad & Team Sheet", "Review & Pay"];
+const LAST_STEP = stepLabels.length - 1;
 
 export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFormProps) {
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
-  // Step 1: Club Details
+  // Step 1: Cup rules - all must be accepted before the form opens
+  const [accepted, setAccepted] = useState<Record<string, boolean>>({});
+
+  // Step 2: Club Details
   const [clubName, setClubName] = useState("");
   const [county, setCounty] = useState("");
   const [clubOrgId, setClubOrgId] = useState("");
@@ -63,8 +71,10 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
     Array.from({ length: 10 }, () => EMPTY_PLAYER())
   );
 
-  // Step 4: Consent
-  const [consentRules, setConsentRules] = useState(false);
+  const [teamSheet, setTeamSheet] = useState<File | null>(null);
+
+  // Final step: Consent
+  const consentRules = allRulesAccepted(accepted);
   const [consentPhotography, setConsentPhotography] = useState(false);
 
   const updatePlayer = (index: number, field: keyof PlayerEntry, value: string) => {
@@ -76,10 +86,13 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
 
   const validateStep = (s: number): string | null => {
     if (s === 0) {
+      if (!allRulesAccepted(accepted)) return "Please accept every rule before entering your team";
+    }
+    if (s === 1) {
       if (!clubName.trim()) return "Club name is required";
       if (!county.trim()) return "County is required";
     }
-    if (s === 1) {
+    if (s === 2) {
       if (!ageGroupId) return "Please select an age group";
       const ag = ageGroups.find(a => a.id === ageGroupId);
       const max = ag?.max_teams ?? 12;
@@ -90,12 +103,13 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
       const emailResult = z.string().email().safeParse(managerEmail);
       if (!emailResult.success) return "Invalid manager email";
     }
-    if (s === 2) {
+    if (s === 3) {
       if (filledPlayers.length < 5) return "You need at least 5 players in your squad";
       if (filledPlayers.length > 10) return "Maximum 10 players per team";
+      const sheetError = teamSheetError(teamSheet);
+      if (sheetError) return sheetError;
     }
-    if (s === 3) {
-      if (!consentRules) return "You must agree to the tournament rules";
+    if (s === LAST_STEP) {
       if (!consentPhotography) return "You must acknowledge the photography notice";
     }
     return null;
@@ -110,12 +124,27 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
   const prevStep = () => setStep(s => s - 1);
 
   const handleSubmit = async () => {
-    const error = validateStep(3);
-    if (error) { toast.error(error); return; }
+    for (let s = 0; s <= LAST_STEP; s++) {
+      const error = validateStep(s);
+      if (error) { toast.error(error); setStep(s); return; }
+    }
 
     setSubmitting(true);
 
     try {
+      // Store the team sheet privately first, so no entry is saved without one
+      const { data: upload, error: uploadUrlError } = await supabase.functions.invoke(
+        "register-tournament-team",
+        { body: { action: "team-sheet-upload-url", content_type: teamSheet!.type } },
+      );
+      if (uploadUrlError || !upload?.path || !upload?.token) {
+        throw new Error(upload?.error || "We couldn't upload your team sheet. Please try again.");
+      }
+      const { error: uploadError } = await supabase.storage
+        .from(TEAM_SHEET_BUCKET)
+        .uploadToSignedUrl(upload.path, upload.token, teamSheet!, { contentType: teamSheet!.type });
+      if (uploadError) throw new Error("We couldn't upload your team sheet. Please try again.");
+
       // Register team & players via secure backend endpoint
       const { data: regData, error: regError } = await supabase.functions.invoke(
         "register-tournament-team",
@@ -139,6 +168,9 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
               ...(whatsappName2 ? [{ name: whatsappName2.trim(), number: whatsappNumber2.trim() }] : []),
             ],
             consent_rules: consentRules,
+            rules_accepted: consentRules,
+            team_sheet_path: upload.path,
+            team_sheet_name: teamSheet!.name.slice(0, 200),
             consent_photography: consentPhotography,
             players: filledPlayers.map(p => ({
               player_name: p.player_name.trim(),
@@ -175,10 +207,10 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-primary" />
-          Enter Your Team
+          Enter Your Team - {CUP_NAME}
         </CardTitle>
         <CardDescription>
-          Complete all sections below. Your team sheet and squad list are submitted digitally - no need to email anything.
+          Accept the cup rules first, then complete each section. Your squad list and team registration sheet are submitted here - no need to email anything.
         </CardDescription>
 
         {/* Step Indicator */}
@@ -200,8 +232,44 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
       </CardHeader>
 
       <CardContent>
-        {/* STEP 1: Club Details */}
+        {/* Cup Rules */}
         {step === 0 && (
+          <div className="space-y-5">
+            <div className="rounded-lg border-2 border-primary bg-primary/10 p-4 text-center">
+              <p className="text-xs font-display tracking-widest uppercase text-primary">{CUP_TAGLINE}</p>
+              <p className="font-display font-bold text-xl sm:text-2xl uppercase leading-tight mt-1">{KEY_RULE}</p>
+              <p className="text-sm text-muted-foreground mt-2">{KEY_RULE_DETAIL}</p>
+            </div>
+
+            <div className="space-y-4" aria-label="Grassroots Cup rules">
+              {RULE_SECTIONS.map(section => (
+                <div key={section.id}>
+                  <h3 className="font-display font-bold text-sm mb-1.5">{section.title}</h3>
+                  <ul className="space-y-1 text-sm text-muted-foreground">
+                    {section.rules.map(rule => <li key={rule}>• {rule}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-3 border-t border-border pt-4">
+              <p className="text-sm font-semibold">Tick all three to continue</p>
+              {RULE_ACCEPTANCES.map(item => (
+                <div key={item.id} className="flex items-start gap-2">
+                  <Checkbox
+                    id={`rule-${item.id}`}
+                    checked={accepted[item.id] === true}
+                    onCheckedChange={v => setAccepted(prev => ({ ...prev, [item.id]: v === true }))}
+                  />
+                  <Label htmlFor={`rule-${item.id}`} className="text-sm leading-relaxed cursor-pointer">{item.label} *</Label>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Club Details */}
+        {step === 1 && (
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-2">
               <Users className="h-4 w-4 text-primary" />
@@ -218,7 +286,7 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
               </div>
             </div>
             <div>
-              <Label>Club Organisation ID (2025/26)</Label>
+              <Label>Club Organisation ID</Label>
               <Input value={clubOrgId} onChange={e => setClubOrgId(e.target.value)} maxLength={50} placeholder="FA Organisation ID" />
             </div>
 
@@ -238,7 +306,7 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
                   <Input value={secretaryPhone} onChange={e => setSecretaryPhone(e.target.value)} maxLength={20} />
                 </div>
                 <div>
-                  <Label>League & Division (2025/26)</Label>
+                  <Label>League & Division</Label>
                   <Input value={leagueDivision} onChange={e => setLeagueDivision(e.target.value)} maxLength={100} placeholder="e.g. PDFL Division 1" />
                 </div>
               </div>
@@ -246,12 +314,12 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
           </div>
         )}
 
-        {/* STEP 2: Team Sheet */}
-        {step === 1 && (
+        {/* Team Details */}
+        {step === 2 && (
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-2">
               <ClipboardList className="h-4 w-4 text-primary" />
-              <h3 className="font-display font-bold text-sm">Team Sheet</h3>
+              <h3 className="font-display font-bold text-sm">Team Details</h3>
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
@@ -331,8 +399,8 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
           </div>
         )}
 
-        {/* STEP 3: Squad List */}
-        {step === 2 && (
+        {/* Squad List & Team Sheet */}
+        {step === 3 && (
           <div className="space-y-4">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
@@ -343,7 +411,7 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
                 {filledPlayers.length}/10 players
               </Badge>
             </div>
-            <p className="text-xs text-muted-foreground">Enter at least 5 players (max 10). All players must have a name and date of birth.</p>
+            <p className="text-xs text-muted-foreground">Enter at least 5 players (max 10). All players must have a name and date of birth, and every name must appear on your team registration sheet.</p>
 
             <div className="space-y-3">
               {players.map((player, i) => (
@@ -367,11 +435,42 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
                 </div>
               ))}
             </div>
+
+            <div className="border-t border-border pt-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <FileUp className="h-4 w-4 text-primary" />
+                <h3 className="font-display font-bold text-sm">Team Registration Sheet *</h3>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Upload your league or County FA registration sheet for this team, showing the players registered to it. A PDF, screenshot or clear photo is fine (max 10MB). You can cover up addresses and other details we don't need. Only club organisers can see this file.
+              </p>
+              {teamSheet ? (
+                <div className="flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-sm">
+                  <FileCheck2 className="h-4 w-4 text-primary shrink-0" />
+                  <span className="flex-1 truncate">{teamSheet.name}</span>
+                  <Button type="button" size="icon" variant="ghost" className="h-7 w-7" aria-label="Remove team sheet" onClick={() => setTeamSheet(null)}>
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <Input
+                  type="file"
+                  aria-label="Team registration sheet"
+                  accept={TEAM_SHEET_TYPES.join(",")}
+                  onChange={e => {
+                    const file = e.target.files?.[0] ?? null;
+                    const error = teamSheetError(file);
+                    if (error) { toast.error(error); e.target.value = ""; return; }
+                    setTeamSheet(file);
+                  }}
+                />
+              )}
+            </div>
           </div>
         )}
 
-        {/* STEP 4: Review & Pay */}
-        {step === 3 && (
+        {/* Review & Pay */}
+        {step === LAST_STEP && (
           <div className="space-y-4">
             <h3 className="font-display font-bold text-sm">Review Your Entry</h3>
 
@@ -414,15 +513,9 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
             </div>
 
             <div className="space-y-3 pt-2">
-              <div className="flex items-start gap-2">
-                <Checkbox
-                  id="consent-rules"
-                  checked={consentRules}
-                  onCheckedChange={v => setConsentRules(v === true)}
-                />
-                <Label htmlFor="consent-rules" className="text-xs leading-relaxed cursor-pointer">
-                  I understand and confirm that myself, my players, and their parents/guardians will respect and conduct ourselves within the PAFC Tourney Rules. *
-                </Label>
+              <div className="flex items-start gap-2 text-xs">
+                <BadgeCheck className="h-4 w-4 text-primary shrink-0" />
+                <p>Cup rules accepted, including that every player is registered to this team. Team sheet: <span className="font-medium">{teamSheet?.name}</span></p>
               </div>
               <div className="flex items-start gap-2">
                 <Checkbox
@@ -431,7 +524,7 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
                   onCheckedChange={v => setConsentPhotography(v === true)}
                 />
                 <Label htmlFor="consent-photography" className="text-xs leading-relaxed cursor-pointer">
-                  I confirm that I have obtained consent from the parents/guardians of all players listed in this entry for photography and video to be taken during the PAFC Tourney. I understand that images may be used by PAFC for promotional purposes including social media, the club website, and printed materials. *
+                  I confirm that I have obtained consent from the parents/guardians of all players listed in this entry for photography and video to be taken during the PAFC Grassroots Cup. I understand that images may be used by PAFC for promotional purposes including social media, the club website, and printed materials. *
                 </Label>
               </div>
             </div>
@@ -446,7 +539,7 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
             </Button>
           ) : <div />}
 
-          {step < 3 ? (
+          {step < LAST_STEP ? (
             <Button onClick={nextStep} type="button">
               Next <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
@@ -461,8 +554,8 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
           )}
         </div>
 
-        {step === 3 && (
-          <p className="text-xs text-muted-foreground text-center mt-3">You'll be redirected to Stripe to complete payment securely.</p>
+        {step === LAST_STEP && (
+          <p className="text-xs text-muted-foreground text-center mt-3">You'll be redirected to GoCardless to pay securely from your bank.</p>
         )}
       </CardContent>
     </Card>

@@ -8,6 +8,17 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const SHEET_BUCKET = "tournament-team-sheets";
+const SHEET_EXT: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+const SHEET_PATH = /^pending\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(pdf|jpg|png|webp)$/;
+const json200 = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
 const playerSchema = z.object({
   player_name: z.string().trim().min(1).max(100),
   date_of_birth: z.string().trim().min(4).max(20),
@@ -32,6 +43,10 @@ const bodySchema = z.object({
     .max(5)
     .optional(),
   consent_rules: z.boolean(),
+  // Grassroots Cup: every rule accepted and a team registration sheet uploaded
+  rules_accepted: z.literal(true),
+  team_sheet_path: z.string().regex(SHEET_PATH),
+  team_sheet_name: z.string().trim().max(200).nullable().optional(),
   consent_photography: z.boolean(),
   players: z.array(playerSchema).max(25),
 });
@@ -41,6 +56,24 @@ serve(async (req) => {
 
   try {
     const json = await req.json();
+
+    // Step 1 of an entry: a one-off upload link for the team registration sheet
+    if (json?.action === "team-sheet-upload-url") {
+      const ext = SHEET_EXT[String(json.content_type ?? "")];
+      if (!ext) return json200({ error: "The team sheet must be a PDF, JPG, PNG or WebP file" }, 400);
+      const storageClient = createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      );
+      const path = `pending/${crypto.randomUUID()}.${ext}`;
+      const { data: signed, error: signErr } = await storageClient.storage.from(SHEET_BUCKET).createSignedUploadUrl(path);
+      if (signErr || !signed?.token) {
+        console.error("team sheet upload url failed:", signErr);
+        return json200({ error: "Could not prepare the team sheet upload" }, 500);
+      }
+      return json200({ path, token: signed.token });
+    }
+
     const parsed = bodySchema.safeParse(json);
     if (!parsed.success) {
       return new Response(
@@ -83,6 +116,19 @@ serve(async (req) => {
 
     const players = data.players.filter((p) => p.player_name && p.date_of_birth);
 
+    // The team sheet must really have been uploaded and not belong to another entry
+    const sheetFile = data.team_sheet_path.split("/")[1];
+    const { data: found } = await admin.storage.from(SHEET_BUCKET).list("pending", { search: sheetFile, limit: 5 });
+    if (!found?.some((f) => f.name === sheetFile)) {
+      return json200({ error: "Your team registration sheet did not upload. Please add it again." }, 400);
+    }
+    const { data: usedSheet } = await admin
+      .from("tournament_team_eligibility")
+      .select("team_id")
+      .eq("team_sheet_path", data.team_sheet_path)
+      .maybeSingle();
+    if (usedSheet) return json200({ error: "That team sheet is already attached to another entry." }, 400);
+
     const { data: team, error: teamErr } = await admin
       .from("tournament_teams")
       .insert({
@@ -113,6 +159,19 @@ serve(async (req) => {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    const { error: eligErr } = await admin.from("tournament_team_eligibility").insert({
+      team_id: team.id,
+      team_sheet_path: data.team_sheet_path,
+      team_sheet_name: data.team_sheet_name || null,
+      status: "under_review",
+      rules_accepted_at: new Date().toISOString(),
+    });
+    if (eligErr) {
+      console.error("eligibility insert failed:", eligErr);
+      await admin.from("tournament_teams").delete().eq("id", team.id);
+      return json200({ error: "We couldn't save your team sheet. Please try again." }, 500);
     }
 
     if (players.length > 0) {
