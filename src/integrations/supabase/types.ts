@@ -252,6 +252,7 @@ export type Database = {
           id: string
           message: string
           name: string
+          source: string
         }
         ComputedFields: never
         Insert: {
@@ -260,6 +261,7 @@ export type Database = {
           id?: string
           message: string
           name: string
+          source?: string
         }
         Update: {
           created_at?: string
@@ -267,6 +269,7 @@ export type Database = {
           id?: string
           message?: string
           name?: string
+          source?: string
         }
         Relationships: []
       }

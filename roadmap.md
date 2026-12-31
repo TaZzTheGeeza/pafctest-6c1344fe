@@ -57,3 +57,8 @@
 - [x] Full test of manager emails and team-sheet replacement (31 Dec 2026): three real emails sent to Ben after re-subscribing his address, opted-out managers handled without changing the squad check, expired/used/superseded links refused, phone upload, admin view and new-entry photo confirmation all verified; test team removed.
 
 - [x] Alert organisers after replacement team sheets are saved; recipient/link tests passed and organiser squad-check link verified. Live replacement-triggered email/push delivery awaits the next upload.
+
+## Ask Ben
+- [x] Site-wide Ask Ben helper with page-aware questions, parent how-tos and Grassroots Cup help; real answers checked on desktop and phone.
+- [ ] Live hand-over test (saves to Messages and alerts all 3 admins in-app, email and push); waits on Ben saying yes to a test alert.
+- [ ] Later ideas: route hand-overs by topic, a "teach Ben" page, unanswered-questions list, Dashboard on/off switch.

@@ -1,0 +1,2 @@
+ALTER TABLE public.contact_submissions ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'contact_form';
+COMMENT ON COLUMN public.contact_submissions.source IS 'Where the enquiry came from: contact_form or ask_ben';

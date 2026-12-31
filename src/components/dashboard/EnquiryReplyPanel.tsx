@@ -13,6 +13,7 @@ interface Enquiry {
   email: string;
   message: string;
   created_at: string;
+  source?: string | null;
 }
 
 export function EnquiryReplyPanel() {
@@ -145,7 +146,12 @@ export function EnquiryReplyPanel() {
                     <Mail className="h-4 w-4 text-primary" />
                   </div>
                   <div>
-                    <p className="text-sm font-display font-semibold text-foreground">{eq.name}</p>
+                    <p className="text-sm font-display font-semibold text-foreground">
+                      {eq.name}
+                      {eq.source === "ask_ben" && (
+                        <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] uppercase tracking-wider text-primary">Ask Ben</span>
+                      )}
+                    </p>
                     <span className="text-xs text-primary">{eq.email}</span>
                   </div>
                 </div>

@@ -214,7 +214,10 @@ export function TournamentEntryForm({ ageGroups, entryFeeCents, onSuccess }: Tou
           Enter Your Team - {CUP_NAME}
         </CardTitle>
         <CardDescription>
-          Accept the cup rules first, then complete each section. Your squad list and team registration sheet are submitted here - no need to email anything.
+          Accept the cup rules first, then complete each section. Your squad list and team registration sheet are submitted here - no need to email anything.{" "}
+          <button type="button" className="text-primary underline underline-offset-2" onClick={() => window.dispatchEvent(new Event("ask-ben:open"))}>
+            Stuck? Ask Ben
+          </button>
         </CardDescription>
 
         {/* Step Indicator */}

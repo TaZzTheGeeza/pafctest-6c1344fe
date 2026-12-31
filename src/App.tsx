@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import { FootballBackground } from "@/components/FootballBackground";
 import { SeasonalTheme } from "@/components/SeasonalTheme";
 import { RouteMetadata } from "@/components/RouteMetadata";
+import { AskBen } from "@/components/AskBen";
 
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { RoleGate } from "@/components/RoleGate";
@@ -179,6 +180,7 @@ function AppContent() {
         <Route path="*" element={<NotFound />} />
 
       </Routes>
+      <AskBen />
     </BrowserRouter>
   );
 }
