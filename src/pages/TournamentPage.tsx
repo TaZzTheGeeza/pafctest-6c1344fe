@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Users, Calendar, MapPin, ClipboardList, Megaphone, Shield, Clock, PoundSterling, CheckCircle, Loader2, AlertTriangle, Phone, Mail, Award, Utensils, Dog, Info, Camera } from "lucide-react";
+import { Trophy, Users, Calendar, MapPin, ClipboardList, Megaphone, Shield, Clock, PoundSterling, CheckCircle, Loader2, AlertTriangle, Phone, Mail, Award, Utensils, Dog, Info, Camera, ArrowRight } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { TournamentEntryForm } from "@/components/tournament/TournamentEntryForm";
 import { KEY_RULE, KEY_RULE_DETAIL, RULE_SECTIONS } from "@/lib/grassrootsCupRules";
@@ -249,6 +249,23 @@ const TournamentPage = () => {
             {activeTournament?.description && (
               <p className="mt-3 text-muted-foreground max-w-2xl mx-auto text-sm">{activeTournament.description}</p>
             )}
+            {activeTournament && activeTournament.entries_open !== false && (
+              <div className="mt-6 mx-auto max-w-xl space-y-3">
+                <Button
+                  size="lg"
+                  className="h-14 w-full sm:w-auto sm:min-w-72 text-lg font-display uppercase tracking-wider"
+                  onClick={() => {
+                    setActiveSection("register");
+                    document.getElementById("cup-sections")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                >
+                  <Users className="mr-2 h-5 w-5" aria-hidden="true" />
+                  Enter a team
+                  <ArrowRight className="ml-3 h-5 w-5" aria-hidden="true" />
+                </Button>
+                <p className="text-sm text-muted-foreground">{entryFee} per team. Read the rules and submit your team sheet to enter.</p>
+              </div>
+            )}
             <div className="mt-6 max-w-xl mx-auto">
               <CheckForUpdatesButton />
             </div>
@@ -284,7 +301,7 @@ const TournamentPage = () => {
               </CardContent>
             </Card>
           ) : (
-            <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
+            <Tabs id="cup-sections" value={activeSection} onValueChange={setActiveSection} className="space-y-6 scroll-mt-28">
               <div className="flex items-center gap-3 max-w-lg mx-auto">
                 <div className="flex-1 w-full">
                   <Label htmlFor="tournament-section" className="sr-only">Tournament section</Label>
