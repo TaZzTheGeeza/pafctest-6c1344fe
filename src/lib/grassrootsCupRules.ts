@@ -20,7 +20,7 @@ export const RULE_SECTIONS: RuleSection[] = [
     rules: [
       "Every player must be registered to the entering team for the current season",
       "No guest players, borrowed players or squads put together for the cup",
-      "A team registration sheet must be uploaded with every entry, and each squad is checked against it before the entry is approved",
+      "An official FA registration sheet with each player's name and photo must be uploaded with every entry, and each squad is checked against it before the entry is approved",
       "Only players on the approved squad list can play on the day",
       "Squad changes after approval need the organiser's permission and registration evidence for the new player",
       "Players must play in their own age group for the current season",
@@ -87,7 +87,7 @@ export const RULE_ACCEPTANCES = [
   {
     id: "team-sheet",
     label:
-      "I will upload my team's registration sheet with this entry, and I understand only players on the approved squad list can play.",
+      "I will upload my team's official FA registration sheet with a clear photo and name for every player, and I understand only players on the approved squad list can play.",
   },
   {
     id: "all-rules",
@@ -103,12 +103,23 @@ export function allRulesAccepted(accepted: Record<string, boolean>): boolean {
 export const TEAM_SHEET_BUCKET = "tournament-team-sheets";
 export const TEAM_SHEET_MAX_BYTES = 10 * 1024 * 1024;
 export const TEAM_SHEET_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+export const TEAM_SHEET_PHOTO_CONFIRMATION = "This official FA registration sheet includes a clear photo and name for every player in the tournament squad.";
 
 export function teamSheetError(file: { type: string; size: number } | null | undefined): string | null {
   if (!file) return "Please upload your team's registration sheet";
   if (!TEAM_SHEET_TYPES.includes(file.type)) return "The team sheet must be a PDF, JPG, PNG or WebP file";
   if (file.size === 0) return "That file is empty - please choose another";
   if (file.size > TEAM_SHEET_MAX_BYTES) return "The team sheet must be 10MB or smaller";
+  return null;
+}
+
+export function teamSheetRequirementsError(
+  file: { type: string; size: number } | null | undefined,
+  photosConfirmed: boolean,
+): string | null {
+  const fileError = teamSheetError(file);
+  if (fileError) return fileError;
+  if (!photosConfirmed) return "Please confirm that the FA sheet includes a clear photo and name for every player";
   return null;
 }
 

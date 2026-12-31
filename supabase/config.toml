@@ -9,6 +9,8 @@ project_id = "scfiodwfvpjqgfmekqwg"
     verify_jwt = false
   [functions.send-app-email]
     verify_jwt = false
+  [functions.tournament-team-sheet]
+    verify_jwt = false
   [functions.stripe-photo-webhook]
     verify_jwt = false
   [functions.claim-photos]

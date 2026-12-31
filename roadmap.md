@@ -52,3 +52,5 @@
 - [x] Verify admin evidence access, approval and notes persistence; signed-out access blocked and test entry/file removed.
 - [ ] Verify a real £40 GoCardless paid entry and return confirmation; waits on Ben authorising and completing a bank payment.
 - [x] Set the tournament fee to £40; display reads that saved fee, and existing checkout reads the same fee.
+
+- [x] Add Grassroots Cup manager emails and secure FA team-sheet replacement uploads; verified admin messaging with a simulated send, photo confirmation, live PDF upload, single-use links and mobile states without sending a real manager email.

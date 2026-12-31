@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RULE_ACCEPTANCES, RULE_SECTIONS, allRulesAccepted, teamSheetError } from "./grassrootsCupRules";
+import { RULE_ACCEPTANCES, RULE_SECTIONS, allRulesAccepted, teamSheetError, teamSheetRequirementsError } from "./grassrootsCupRules";
 
 describe("Grassroots Cup entry rules", () => {
   it("only lets a team register once every rule is accepted", () => {
@@ -16,6 +16,13 @@ describe("Grassroots Cup entry rules", () => {
     expect(eligibility).toContain("Every player must be registered to the entering team");
     expect(eligibility).toContain("No guest players");
     expect(eligibility).not.toMatch(/guest players allowed/i);
+  });
+
+  it("requires an FA sheet with player photos as well as a valid file", () => {
+    const file = { type: "application/pdf", size: 500_000 };
+    expect(teamSheetRequirementsError(file, false)).toMatch(/photo/);
+    expect(teamSheetRequirementsError(file, true)).toBeNull();
+    expect(teamSheetRequirementsError(null, true)).toMatch(/upload/);
   });
 
   it("requires a team sheet of an accepted type and size", () => {

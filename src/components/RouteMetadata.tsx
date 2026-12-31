@@ -13,7 +13,7 @@ const PUBLIC_METADATA: Record<string, { title: string; description: string }> = 
 
 const PAGE_OWNED_METADATA = new Set([
   "/", "/shop", "/shop/checkout", "/shop/complete", "/nicu-christmas", "/teams", "/whats-on",
-  "/news", "/sponsors", "/club-info", "/contact", "/safeguarding", "/register", "/tournament",
+  "/news", "/sponsors", "/club-info", "/contact", "/safeguarding", "/register", "/tournament", "/tournament/team-sheet",
   "/results", "/gallery", "/pafc-tv", "/homework/scenarios", "/kit", "/parent-home",
 ]);
 

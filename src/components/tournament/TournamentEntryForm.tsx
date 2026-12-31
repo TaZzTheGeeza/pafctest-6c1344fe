@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Shield, Loader2, ChevronRight, ChevronLeft, Users, ClipboardList, UserPlus, BadgeCheck, FileUp, FileCheck2, X } from "lucide-react";
 import {
   CUP_NAME, CUP_TAGLINE, KEY_RULE, KEY_RULE_DETAIL, RULE_SECTIONS, RULE_ACCEPTANCES,
-  TEAM_SHEET_BUCKET, TEAM_SHEET_TYPES, allRulesAccepted, teamSheetError,
+  TEAM_SHEET_BUCKET, TEAM_SHEET_TYPES, TEAM_SHEET_PHOTO_CONFIRMATION, allRulesAccepted, teamSheetError, teamSheetRequirementsError,
 } from "@/lib/grassrootsCupRules";
 import { DateInput } from "@/components/ui/date-input";
 import { toast } from "sonner";
@@ -74,6 +74,7 @@ export function TournamentEntryForm({ ageGroups, entryFeeCents, onSuccess }: Tou
   );
 
   const [teamSheet, setTeamSheet] = useState<File | null>(null);
+  const [teamSheetHasPhotos, setTeamSheetHasPhotos] = useState(false);
 
   // Final step: Consent
   const consentRules = allRulesAccepted(accepted);
@@ -108,7 +109,7 @@ export function TournamentEntryForm({ ageGroups, entryFeeCents, onSuccess }: Tou
     if (s === 3) {
       if (filledPlayers.length < 5) return "You need at least 5 players in your squad";
       if (filledPlayers.length > 10) return "Maximum 10 players per team";
-      const sheetError = teamSheetError(teamSheet);
+      const sheetError = teamSheetRequirementsError(teamSheet, teamSheetHasPhotos);
       if (sheetError) return sheetError;
     }
     if (s === LAST_STEP) {
@@ -173,6 +174,7 @@ export function TournamentEntryForm({ ageGroups, entryFeeCents, onSuccess }: Tou
             rules_accepted: consentRules,
             team_sheet_path: upload.path,
             team_sheet_name: teamSheet!.name.slice(0, 200),
+            team_sheet_has_photos: teamSheetHasPhotos,
             consent_photography: consentPhotography,
             players: filledPlayers.map(p => ({
               player_name: p.player_name.trim(),
@@ -444,8 +446,18 @@ export function TournamentEntryForm({ ageGroups, entryFeeCents, onSuccess }: Tou
                 <h3 className="font-display font-bold text-sm">Team Registration Sheet *</h3>
               </div>
               <p className="text-xs text-muted-foreground">
-                Upload your league or County FA registration sheet for this team, showing the players registered to it. A PDF, screenshot or clear photo is fine (max 10MB). You can cover up addresses and other details we don't need. Only club organisers can see this file.
+                Upload your official FA registration sheet for this team. It must show a clear photo and name for every player in your tournament squad. A PDF, screenshot or clear photo is fine (max 10MB). You can cover up addresses and other details we don't need. Only club organisers can see this file.
               </p>
+              <div className="flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
+                <Checkbox
+                  id="team-sheet-photos"
+                  checked={teamSheetHasPhotos}
+                  onCheckedChange={v => setTeamSheetHasPhotos(v === true)}
+                />
+                <Label htmlFor="team-sheet-photos" className="text-sm leading-relaxed cursor-pointer">
+                  {TEAM_SHEET_PHOTO_CONFIRMATION} *
+                </Label>
+              </div>
               {teamSheet ? (
                 <div className="flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-sm">
                   <FileCheck2 className="h-4 w-4 text-primary shrink-0" />

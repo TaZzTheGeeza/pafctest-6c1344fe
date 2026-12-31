@@ -3889,12 +3889,20 @@ export type Database = {
       tournament_team_eligibility: {
         Row: {
           created_at: string
+          manager_message: string | null
+          manager_message_sent_at: string | null
+          manager_message_sent_by: string | null
           notes: string | null
+          replacement_requested_at: string | null
+          replacement_token_expires_at: string | null
+          replacement_token_hash: string | null
+          replacement_uploaded_at: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           rules_accepted_at: string | null
           status: string
           team_id: string
+          team_sheet_has_photos: boolean | null
           team_sheet_name: string | null
           team_sheet_path: string | null
           updated_at: string
@@ -3902,24 +3910,40 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          manager_message?: string | null
+          manager_message_sent_at?: string | null
+          manager_message_sent_by?: string | null
           notes?: string | null
+          replacement_requested_at?: string | null
+          replacement_token_expires_at?: string | null
+          replacement_token_hash?: string | null
+          replacement_uploaded_at?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           rules_accepted_at?: string | null
           status?: string
           team_id: string
+          team_sheet_has_photos?: boolean | null
           team_sheet_name?: string | null
           team_sheet_path?: string | null
           updated_at?: string
         }
         Update: {
           created_at?: string
+          manager_message?: string | null
+          manager_message_sent_at?: string | null
+          manager_message_sent_by?: string | null
           notes?: string | null
+          replacement_requested_at?: string | null
+          replacement_token_expires_at?: string | null
+          replacement_token_hash?: string | null
+          replacement_uploaded_at?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           rules_accepted_at?: string | null
           status?: string
           team_id?: string
+          team_sheet_has_photos?: boolean | null
           team_sheet_name?: string | null
           team_sheet_path?: string | null
           updated_at?: string

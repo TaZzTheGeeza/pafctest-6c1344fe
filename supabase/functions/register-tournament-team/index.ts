@@ -47,6 +47,7 @@ const bodySchema = z.object({
   rules_accepted: z.literal(true),
   team_sheet_path: z.string().regex(SHEET_PATH),
   team_sheet_name: z.string().trim().max(200).nullable().optional(),
+  team_sheet_has_photos: z.literal(true),
   consent_photography: z.boolean(),
   players: z.array(playerSchema).max(25),
 });
@@ -165,6 +166,7 @@ serve(async (req) => {
       team_id: team.id,
       team_sheet_path: data.team_sheet_path,
       team_sheet_name: data.team_sheet_name || null,
+      team_sheet_has_photos: data.team_sheet_has_photos,
       status: "under_review",
       rules_accepted_at: new Date().toISOString(),
     });

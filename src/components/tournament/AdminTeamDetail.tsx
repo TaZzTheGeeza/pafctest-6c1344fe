@@ -131,7 +131,12 @@ export function AdminTeamDetail({ teamId, team }: AdminTeamDetailProps) {
         </Card>
       </div>
 
-      <TeamEligibilityCard teamId={teamId} />
+      <TeamEligibilityCard
+        teamId={teamId}
+        teamName={team.team_name}
+        managerName={contact?.manager_name}
+        managerEmail={contact?.manager_email}
+      />
 
       {/* Squad List */}
       <Card>

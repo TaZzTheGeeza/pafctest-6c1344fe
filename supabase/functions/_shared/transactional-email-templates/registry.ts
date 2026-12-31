@@ -23,6 +23,7 @@ import { template as registrationConfirmation } from './registration-confirmatio
 import { template as tournamentParkingReminder } from './tournament-parking-reminder.tsx'
 import { template as shopOrderConfirmation } from './shop-order-confirmation.tsx'
 import { template as homeworkAssigned } from './homework-assigned.tsx'
+import { template as tournamentTeamSheetMessage } from './tournament-team-sheet-message.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'payment-request-created': paymentRequestCreated,
@@ -39,4 +40,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'tournament-parking-reminder': tournamentParkingReminder,
   'shop-order-confirmation': shopOrderConfirmation,
   'homework-assigned': homeworkAssigned,
+  'tournament-team-sheet-message': tournamentTeamSheetMessage,
 }
