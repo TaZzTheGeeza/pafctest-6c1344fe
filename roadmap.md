@@ -44,3 +44,11 @@
 - [x] Create short coach Homework feature video with real screenshots and scene-matched AI voiceover
 - [x] Create parent practical-homework showcase video with real screens, training footage, and scene-matched narration
 - [x] Revise parent homework video to screenshots only with complete, uncut narration
+
+## Grassroots Cup launch check
+- [x] Update Cup name and confirmed June 2027 dates; keep the previous age-group format.
+- [x] Test rules acceptance, private squad evidence upload, saved five-player squad and intercepted £40 payment handoff on mobile.
+- [x] Prepare a fresh tournament at £40 without deleting the 89 previous entries; public access remains off.
+- [x] Verify admin evidence access, approval and notes persistence; signed-out access blocked and test entry/file removed.
+- [ ] Verify a real £40 GoCardless paid entry and return confirmation; waits on Ben authorising and completing a bank payment.
+- [x] Set the tournament fee to £40; display reads that saved fee, and existing checkout reads the same fee.

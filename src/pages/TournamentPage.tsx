@@ -205,15 +205,16 @@ const TournamentPage = () => {
   const groupMatches = matches?.filter(m => m.stage === "group") || [];
 
   const ageGroupDetails: Record<string, { date: string; format: string }> = {
-    "U7": { date: "Saturday 13th June", format: "5v5" },
-    "U8": { date: "Saturday 13th June", format: "5v5" },
-    "U9": { date: "Sunday 14th June", format: "7v7" },
-    "U10": { date: "Sunday 14th June", format: "7v7" },
-    "U11": { date: "Saturday 20th June", format: "7v7" },
-    "U12": { date: "Saturday 20th June", format: "7v7" },
-    "U13": { date: "Sunday 21st June", format: "7v7" },
-    "U14": { date: "Sunday 21st June", format: "7v7" },
+    "U7": { date: "Saturday 12th June 2027", format: "5v5" },
+    "U8": { date: "Saturday 12th June 2027", format: "5v5" },
+    "U9": { date: "Sunday 13th June 2027", format: "7v7" },
+    "U10": { date: "Sunday 13th June 2027", format: "7v7" },
+    "U11": { date: "Saturday 19th June 2027", format: "7v7" },
+    "U12": { date: "Saturday 19th June 2027", format: "7v7" },
+    "U13": { date: "Sunday 20th June 2027", format: "7v7" },
+    "U14": { date: "Sunday 20th June 2027", format: "7v7" },
   };
+  const entryFee = ((activeTournament?.entry_fee_cents ?? 4000) / 100).toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 2, minimumFractionDigits: 0 });
 
   if (!tournamentLoading && !tournamentEnabled && !isAdmin) {
     return <Navigate to="/" replace />;
@@ -222,19 +223,19 @@ const TournamentPage = () => {
   return (
 
     <div className="min-h-screen flex flex-col">
-      <SEO title="PAFC Tournament 2026 | Peterborough Junior Football Tournament" description="The PAFC Tournament - Peterborough's premier junior football tournament. Team entry, fixtures, results and information." keywords="Peterborough football tournament, PAFC tournament 2026, junior football tournament Peterborough, kids football tournament Cambridgeshire, summer football tournament Peterborough" path="/tournament" />
+      <SEO title="PAFC Grassroots Cup 2027 | Peterborough Football Tournament" description="Join the PAFC Grassroots Cup on 12, 13, 19 and 20 June 2027 at Itter Park. Real club teams, registered players and required team registration sheets." keywords="Peterborough football tournament, PAFC Grassroots Cup 2027, junior football tournament Peterborough" path="/tournament" />
       <Navbar />
       <main className="flex-1 pt-28 pb-12">
         <div className="container mx-auto px-4">
           {/* Hero */}
           <div className="mb-10 text-center">
             <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight text-foreground">
-              Peterborough Athletic <span className="text-primary">Tournament 2026</span>
+              PAFC <span className="text-primary">Grassroots Cup 2027</span>
             </h1>
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 text-primary" />
-                13th - 21st June 2026
+                12 &amp; 13 June and 19 &amp; 20 June 2027
               </span>
               <span className="flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-primary" />
@@ -242,7 +243,7 @@ const TournamentPage = () => {
               </span>
               <span className="flex items-center gap-1.5">
                 <PoundSterling className="h-4 w-4 text-primary" />
-                £20 per team (half price!)
+                {entryFee} per team
               </span>
             </div>
             {activeTournament?.description && (
@@ -270,7 +271,7 @@ const TournamentPage = () => {
               <CardContent className="pt-6 text-center">
                 <CheckCircle className="h-10 w-10 text-green-600 mx-auto mb-3" />
                 <p className="font-bold text-lg text-green-700 dark:text-green-400">Registration Complete!</p>
-                <p className="text-sm text-muted-foreground mt-1">Your team has been confirmed and assigned to a group. Check the Groups tab!</p>
+                <p className="text-sm text-muted-foreground mt-1">Your payment is confirmed. Your team sheet still needs the organisers' squad check before your players are approved to play.</p>
               </CardContent>
             </Card>
           )}
@@ -382,7 +383,7 @@ const TournamentPage = () => {
                       </div>
                       <div className="flex items-start gap-2">
                         <PoundSterling className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                        <p><strong>Entry Fee:</strong> £20 per team (half price!)</p>
+                        <p><strong>Entry Fee:</strong> {entryFee} per team</p>
                       </div>
                     </CardContent>
                   </Card>
@@ -772,6 +773,7 @@ const TournamentPage = () => {
                   </Card>
                 ) : ageGroups && ageGroups.length > 0 ? (
                   <TournamentEntryForm
+                    entryFeeCents={activeTournament.entry_fee_cents ?? 4000}
                     ageGroups={ageGroups.map(ag => ({
                       ...ag,
                       entered_count: teams?.filter(t => t.age_group_id === ag.id).length ?? 0,

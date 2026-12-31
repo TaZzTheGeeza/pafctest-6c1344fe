@@ -25,6 +25,7 @@ interface AgeGroup {
 
 interface TournamentEntryFormProps {
   ageGroups: AgeGroup[];
+  entryFeeCents: number;
   onSuccess: () => void;
 }
 
@@ -38,7 +39,8 @@ const EMPTY_PLAYER = (): PlayerEntry => ({ player_name: "", date_of_birth: "" })
 const stepLabels = ["Cup Rules", "Club Details", "Team Details", "Squad & Team Sheet", "Review & Pay"];
 const LAST_STEP = stepLabels.length - 1;
 
-export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFormProps) {
+export function TournamentEntryForm({ ageGroups, entryFeeCents, onSuccess }: TournamentEntryFormProps) {
+  const entryFee = (entryFeeCents / 100).toLocaleString("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: 0, maximumFractionDigits: 2 });
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
@@ -548,7 +550,7 @@ export function TournamentEntryForm({ ageGroups, onSuccess }: TournamentEntryFor
               {submitting ? (
                 <><Loader2 className="h-4 w-4 animate-spin mr-2" />Processing...</>
               ) : (
-                <>Submit & Pay £20</>
+                <>Submit &amp; Pay {entryFee}</>
               )}
             </Button>
           )}
