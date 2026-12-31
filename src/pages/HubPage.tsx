@@ -128,9 +128,10 @@ export default function HubPage() {
   useEffect(() => {
     const tab = searchParams.get("tab");
     const team = searchParams.get("team");
-    if (tab && (tabs.some((t) => t.id === tab) || tab === "league")) setActiveTab(tab);
+    const coachTab = (isAdmin || isCoach) && ["pitch-bookings", "members", "roster"].includes(tab || "");
+    if (tab && (tabs.some((t) => t.id === tab) || tab === "league" || coachTab)) setActiveTab(tab);
     if (team) setActiveTeam(team);
-  }, [searchParams]);
+  }, [searchParams, isAdmin, isCoach]);
 
   useEffect(() => {
     if (!user) {

@@ -20,8 +20,9 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function AskBen() {
   const { pathname, search } = useLocation();
-  const { user } = useAuth();
-  const context = useMemo(() => benContextForLocation(pathname, search), [pathname, search]);
+  const { user, isCoach, isAdmin } = useAuth();
+  const coach = isCoach || isAdmin;
+  const context = useMemo(() => benContextForLocation(pathname, search, coach), [pathname, search, coach]);
 
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<BenMessage[]>(() => loadBenChat());
@@ -97,7 +98,7 @@ export function AskBen() {
     if (question.length < 5) return setFormError("Please tell us what you need help with.");
     setFormError("");
     setHandover("sending");
-    const topic = [...messages].reverse().find((m) => m.role === "assistant" && m.topic)?.topic ?? (context.area === "cup" ? "cup" : "other");
+    const topic = [...messages].reverse().find((m) => m.role === "assistant" && m.topic)?.topic ?? (context.area === "cup" ? "cup" : coach && context.area !== "general" && /^(coach_|pitch_)/.test(context.area) ? "coaching" : "other");
     const { data, error } = await supabase.functions.invoke("ask-ben", {
       body: {
         action: "handover",

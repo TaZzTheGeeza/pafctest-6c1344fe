@@ -43,5 +43,6 @@ export const TOPIC_LABELS: Record<string, string> = {
   registration: "Player registration",
   hub: "PAFC Hub",
   account: "Account and sign in",
+  coaching: "Coach tools",
   other: "General",
 };

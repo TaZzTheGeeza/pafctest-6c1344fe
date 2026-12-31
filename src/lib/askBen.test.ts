@@ -15,6 +15,15 @@ describe("Ask Ben page-aware help", () => {
     expect(benContextForLocation("/hub", "?tab=chat").area).toBe("hub");
   });
 
+  it("offers coach help only to coaches", () => {
+    expect(benContextForLocation("/hub", "?tab=availability", true).suggestions).toContain("How do I pick my squad?");
+    expect(benContextForLocation("/hub", "?tab=availability", false).area).toBe("hub_fixtures");
+    expect(benContextForLocation("/dashboard", "", true).area).toBe("coach_dashboard");
+    expect(benContextForLocation("/pitch-bookings", "", true).area).toBe("pitch_bookings");
+    expect(benContextForLocation("/hub", "?tab=roster", false).area).toBe("hub");
+    expect(benContextForLocation("/hub", "?tab=payments", true).area).toBe("hub_payments");
+  });
+
   it("falls back to general help on any other page", () => {
     expect(benContextForLocation("/sponsors").area).toBe("general");
   });

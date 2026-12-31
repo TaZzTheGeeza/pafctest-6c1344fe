@@ -3,7 +3,8 @@
 
 export type BenArea =
   | "cup" | "shop" | "hub_fixtures" | "hub_payments" | "hub" | "registration"
-  | "account" | "calendar" | "install" | "nicu" | "general";
+  | "account" | "calendar" | "install" | "nicu" | "general"
+  | "coach_fixtures" | "coach_reports" | "coach_fitness" | "coach_team" | "coach_hub" | "coach_dashboard" | "pitch_bookings";
 
 export interface BenPageContext {
   area: BenArea;
@@ -57,10 +58,53 @@ const CONTEXTS: Record<BenArea, Omit<BenPageContext, "area">> = {
     about: "the club website",
     suggestions: ["How do I create an account?", "How do I join my child's team?", "How do I enter the Grassroots Cup?", "How do I install the app?"],
   },
+  coach_fixtures: {
+    about: "fixtures, squads and match reports",
+    suggestions: ["How do I pick my squad?", "How do I write a match report?", "How do I remind parents about availability?", "How do I add a training session?"],
+  },
+  coach_reports: {
+    about: "match reports",
+    suggestions: ["How do I write a match report?", "How do I edit a match report?", "How do I add Player of the Match?"],
+  },
+  coach_fitness: {
+    about: "the bleep test",
+    suggestions: ["How do I run the bleep test?", "How do I record a player's score?", "Where can I see progress?"],
+  },
+  coach_team: {
+    about: "your team's members and roster",
+    suggestions: ["How do I invite a parent?", "How do I add a player to the roster?", "How do I link a parent to a player?"],
+  },
+  coach_hub: {
+    about: "the PAFC Hub and your coach tools",
+    suggestions: ["How do I pick my squad?", "How do I write a match report?", "How do I invite a parent?", "How do I book a pitch?"],
+  },
+  coach_dashboard: {
+    about: "the Dashboard and your coach tools",
+    suggestions: ["How do I write a match report?", "How do I set homework?", "How do I edit a match report?", "How do I update player stats?"],
+  },
+  pitch_bookings: {
+    about: "pitch bookings",
+    suggestions: ["How do I book a pitch?", "Who approves my booking?", "How do I cancel a booking?"],
+  },
 };
 
-export function benAreaForLocation(pathname: string, search = ""): BenArea {
+/** Coach tools only exist for coaches and admins, so coach help is only offered to them. */
+export function benAreaForLocation(pathname: string, search = "", coach = false): BenArea {
   const path = pathname.toLowerCase();
+  if (coach) {
+    if (path.startsWith("/pitch-bookings")) return "pitch_bookings";
+    if (path.startsWith("/dashboard")) return "coach_dashboard";
+    if (path.startsWith("/hub")) {
+      const tab = new URLSearchParams(search).get("tab");
+      if (tab === "availability") return "coach_fixtures";
+      if (tab === "reports") return "coach_reports";
+      if (tab === "fitness") return "coach_fitness";
+      if (tab === "members" || tab === "roster") return "coach_team";
+      if (tab === "pitch-bookings") return "pitch_bookings";
+      if (tab === "payments") return "hub_payments";
+      return "coach_hub";
+    }
+  }
   if (path.startsWith("/tournament")) return "cup";
   if (path.startsWith("/shop")) return "shop";
   if (path.startsWith("/hub")) {
@@ -77,8 +121,8 @@ export function benAreaForLocation(pathname: string, search = ""): BenArea {
   return "general";
 }
 
-export function benContextForLocation(pathname: string, search = ""): BenPageContext {
-  const area = benAreaForLocation(pathname, search);
+export function benContextForLocation(pathname: string, search = "", coach = false): BenPageContext {
+  const area = benAreaForLocation(pathname, search, coach);
   return { area, ...CONTEXTS[area] };
 }
 
