@@ -173,7 +173,7 @@ const TournamentAdminPage = () => {
       rules: tournamentForm.rules || null,
     });
     if (error) { toast.error("Failed to create"); return; }
-    toast.success("Tournament created!");
+    toast.success("Grassroots Cup created!");
     setShowCreateTournament(false);
     setTournamentForm({ name: "", description: "", venue: "", tournament_date: "", entry_fee: "", rules: "" });
     invalidateAll();
@@ -184,7 +184,7 @@ const TournamentAdminPage = () => {
     if (!selectedTournament) return;
     await supabase.from("tournaments").update({ status }).eq("id", selectedTournament);
     invalidateAll();
-    toast.success(`Tournament ${status}`);
+    toast.success(`Grassroots Cup ${status}`);
   };
 
   // ADD or UPDATE AGE GROUP
@@ -467,7 +467,7 @@ const TournamentAdminPage = () => {
           if (r.data) contactTeams.push(...(r.data as any[]));
         }
 
-        const tournamentName = tournament?.name || "Tournament";
+        const tournamentName = tournament?.name || "PAFC Grassroots Cup 2027";
         const title = `${tournamentName} Announcement`;
         const recipients = new Map<string, string>(); // email -> name
         for (const t of contactTeams) {
@@ -483,7 +483,7 @@ const TournamentAdminPage = () => {
                 templateName: "admin-broadcast",
                 recipientEmail: email,
                 idempotencyKey: `tournament-announce-${selectedTournament}-${Date.now()}-${email}`,
-                templateData: { title, message, actionUrl: "https://www.pa-fc.uk/tournament", ctaLabel: "View Tournament" },
+                templateData: { title, message, actionUrl: "https://www.pa-fc.uk/tournament", ctaLabel: "View Grassroots Cup" },
               },
             });
             sent++;
@@ -528,7 +528,7 @@ const TournamentAdminPage = () => {
       if (r.data) contactTeams.push(...(r.data as any[]));
     }
 
-    const tournamentName = tournament?.name || "Tournament";
+    const tournamentName = tournament?.name || "PAFC Grassroots Cup 2027";
     const link = `https://www.pa-fc.uk/tournament`;
     const title = `${tournamentName} - Fixtures Now Available`;
     const message =
@@ -716,7 +716,7 @@ const TournamentAdminPage = () => {
           {/* Tournament selector */}
           <div className="mb-6">
             <Select value={selectedTournament} onValueChange={setSelectedTournament}>
-              <SelectTrigger className="max-w-md"><SelectValue placeholder="Select a tournament" /></SelectTrigger>
+              <SelectTrigger className="max-w-md"><SelectValue placeholder="Select a Grassroots Cup" /></SelectTrigger>
               <SelectContent>
                 {tournaments?.map(t => (
                   <SelectItem key={t.id} value={t.id}>{t.name} <span className="text-muted-foreground">({t.status})</span></SelectItem>

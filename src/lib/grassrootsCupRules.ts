@@ -1,7 +1,7 @@
 // Rules for the PAFC Grassroots Cup. One source for the entry form, the public
 // rules list and the admin view, so teams always accept the rules they are shown.
 
-export const CUP_NAME = "PAFC Grassroots Cup";
+export const CUP_NAME = "PAFC Grassroots Cup 2027";
 export const CUP_TAGLINE = "Your club. Your team. Your players.";
 export const KEY_RULE = "Every player must be registered to the team they play for.";
 export const KEY_RULE_DETAIL =

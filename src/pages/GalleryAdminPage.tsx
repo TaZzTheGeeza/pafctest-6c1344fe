@@ -324,7 +324,7 @@ function AdminInner() {
           <div className="space-y-4">
             <div>
               <Label>Title *</Label>
-              <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Tournament Day 2026" />
+              <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Grassroots Cup 2027" />
             </div>
             <div>
               <Label>Description</Label>

@@ -297,14 +297,14 @@ const TournamentPage = () => {
             <Card className="max-w-lg mx-auto text-center">
               <CardContent className="pt-8 pb-8">
                 <Trophy className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground">No tournaments scheduled at the moment. Check back soon!</p>
+                <p className="text-muted-foreground">No Grassroots Cup scheduled at the moment. Check back soon!</p>
               </CardContent>
             </Card>
           ) : (
             <Tabs id="cup-sections" value={activeSection} onValueChange={setActiveSection} className="space-y-6 scroll-mt-28">
               <div className="flex items-center gap-3 max-w-lg mx-auto">
                 <div className="flex-1 w-full">
-                  <Label htmlFor="tournament-section" className="sr-only">Tournament section</Label>
+                  <Label htmlFor="tournament-section" className="sr-only">Grassroots Cup section</Label>
                   <Select value={activeSection} onValueChange={setActiveSection}>
                     <SelectTrigger id="tournament-section" className="font-display tracking-[0.15em] uppercase">
                       <SelectValue placeholder="Select section" />
@@ -441,7 +441,7 @@ const TournamentPage = () => {
 
                 {/* Rules Accordion */}
                 <Card>
-                  <CardHeader><CardTitle className="text-lg flex items-center gap-2"><ClipboardList className="h-5 w-5 text-primary" />Full Tournament Rules</CardTitle></CardHeader>
+                  <CardHeader><CardTitle className="text-lg flex items-center gap-2"><ClipboardList className="h-5 w-5 text-primary" />Full Grassroots Cup Rules</CardTitle></CardHeader>
                   <CardContent>
                     <div className="rounded-lg border-2 border-primary bg-primary/10 p-4 mb-2">
                       <p className="font-display font-bold uppercase text-lg leading-tight">{KEY_RULE}</p>
@@ -476,7 +476,7 @@ const TournamentPage = () => {
                         <p className="text-sm font-semibold mb-2">Directions & Parking</p>
                         <div className="space-y-3">
                           <div>
-                            <p className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1"><MapPin className="h-3 w-3 text-primary" /> Tournament Venue</p>
+                            <p className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1"><MapPin className="h-3 w-3 text-primary" /> Grassroots Cup Venue</p>
                             <div className="rounded-lg border border-border overflow-hidden aspect-video">
                               <iframe
                                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2412.5!2d-0.2365!3d52.6095!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s!2sItter+Cres%2C+Park%2C+Peterborough+PE4!5e0!3m2!1sen!2suk!4v1700000000000"
@@ -486,7 +486,7 @@ const TournamentPage = () => {
                                 allowFullScreen
                                 loading="lazy"
                                 referrerPolicy="no-referrer-when-downgrade"
-                                title="Tournament venue - Itter Park"
+                                title="Grassroots Cup venue - Itter Park"
                               />
                             </div>
                             <a href="https://www.google.com/maps/dir//Itter+Cres,+Park,+Peterborough+PE4" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 mt-1 text-xs text-primary hover:underline">
@@ -518,7 +518,7 @@ const TournamentPage = () => {
                       <AlertTriangle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
                       <p className="text-sm text-destructive"><strong>Important:</strong> Do NOT park in front of or block the Main Gate on Itter Crescent - this must be kept clear for emergency vehicle access.</p>
                     </div>
-                    <p className="text-sm text-muted-foreground">Some parking available near the event address. A parking steward will be on location. Extra parking details included in tournament documents.</p>
+                    <p className="text-sm text-muted-foreground">Some parking available near the event address. A parking steward will be on location. Extra parking details included in Grassroots Cup documents.</p>
                   </CardContent>
                 </Card>
 
@@ -546,7 +546,7 @@ const TournamentPage = () => {
                     <CardContent className="text-sm">
                       <div>
                         <p className="font-semibold mb-2 text-foreground">Quick Enquiry</p>
-                        <form onSubmit={(e) => { e.preventDefault(); const form = e.target as HTMLFormElement; const name = (form.elements.namedItem('eq_name') as HTMLInputElement).value; const email = (form.elements.namedItem('eq_email') as HTMLInputElement).value; const msg = (form.elements.namedItem('eq_msg') as HTMLTextAreaElement).value; window.location.href = `mailto:peterboroughath@gmail.com?subject=Tournament Enquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(msg)}%0A%0AFrom: ${encodeURIComponent(name)} (${encodeURIComponent(email)})`; toast.success("Opening your email client..."); }} className="space-y-2">
+                        <form onSubmit={(e) => { e.preventDefault(); const form = e.target as HTMLFormElement; const name = (form.elements.namedItem('eq_name') as HTMLInputElement).value; const email = (form.elements.namedItem('eq_email') as HTMLInputElement).value; const msg = (form.elements.namedItem('eq_msg') as HTMLTextAreaElement).value; window.location.href = `mailto:peterboroughath@gmail.com?subject=Grassroots Cup 2027 Enquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(msg)}%0A%0AFrom: ${encodeURIComponent(name)} (${encodeURIComponent(email)})`; toast.success("Opening your email client..."); }} className="space-y-2">
                           <Input name="eq_name" placeholder="Your name" required className="h-8 text-xs" />
                           <Input name="eq_email" type="email" placeholder="Your email" required className="h-8 text-xs" />
                           <Textarea name="eq_msg" placeholder="Your question..." required rows={3} className="text-xs min-h-[60px]" />
@@ -785,7 +785,7 @@ const TournamentPage = () => {
                   <Card className="max-w-lg mx-auto text-center">
                     <CardContent className="pt-6 space-y-2">
                       <h3 className="font-display text-xl uppercase tracking-wider">Entries Closed</h3>
-                      <p className="text-muted-foreground">Tournament entries are now closed. Thanks to all teams who registered - see you on matchday!</p>
+                      <p className="text-muted-foreground">Grassroots Cup entries are now closed. Thanks to all teams who registered - see you on matchday!</p>
                     </CardContent>
                   </Card>
                 ) : ageGroups && ageGroups.length > 0 ? (

@@ -18,19 +18,19 @@ interface Props {
 const TournamentParkingReminderEmail = ({ managerName, teamName }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Important parking info for the PAFC Tournament this weekend</Preview>
+    <Preview>Important parking info for the PAFC Grassroots Cup 2027</Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={headerSection}>
           <Img src={LOGO_URL} width="72" height="72" alt={SITE_NAME} style={logo} />
           <Heading style={h1}>{SITE_NAME}</Heading>
-          <Text style={subheader}>Tournament 2026 - Coach Reminder</Text>
+          <Text style={subheader}>Grassroots Cup 2027 - Coach Reminder</Text>
         </Section>
         <Hr style={divider} />
 
         <Heading style={h2}>Hi {managerName || 'Coach'} 👋</Heading>
         <Text style={text}>
-          Thanks again for entering {teamName ? <strong>{teamName}</strong> : 'your team'} into the PAFC Tournament this weekend - we're really looking forward to hosting you.
+          Thanks again for entering {teamName ? <strong>{teamName}</strong> : 'your team'} into the PAFC Grassroots Cup 2027 - we're really looking forward to hosting you.
         </Text>
 
         <Section style={alertBox}>
@@ -44,7 +44,7 @@ const TournamentParkingReminderEmail = ({ managerName, teamName }: Props) => (
         </Section>
 
         <Section style={infoBox}>
-          <Text style={infoLabel}>📍 Tournament Venue</Text>
+          <Text style={infoLabel}>📍 Grassroots Cup Venue</Text>
           <Text style={infoValue}>{VENUE_ADDRESS}</Text>
           <Button href={VENUE_DIRECTIONS} style={btn}>Directions to Venue</Button>
         </Section>
@@ -65,7 +65,7 @@ const TournamentParkingReminderEmail = ({ managerName, teamName }: Props) => (
           If you have any questions, just reply to this email and we'll get back to you.
         </Text>
         <Text style={text}>See you this weekend!</Text>
-        <Text style={footer}> - The {SITE_NAME} Tournament Team</Text>
+        <Text style={footer}> - The {SITE_NAME} Grassroots Cup Team</Text>
       </Container>
     </Body>
   </Html>
@@ -73,8 +73,8 @@ const TournamentParkingReminderEmail = ({ managerName, teamName }: Props) => (
 
 export const template = {
   component: TournamentParkingReminderEmail,
-  subject: '🅿️ Important: Parking info for the PAFC Tournament this weekend',
-  displayName: 'Tournament parking reminder',
+  subject: '🅿️ Important: Parking info for the PAFC Grassroots Cup 2027',
+  displayName: 'Grassroots Cup parking reminder',
   previewData: { managerName: 'Coach', teamName: 'Sample FC' },
 } satisfies TemplateEntry
 

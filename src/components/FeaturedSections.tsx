@@ -24,13 +24,13 @@ export function FeaturedSections() {
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full" />
             <Trophy className="h-10 w-10 text-primary mb-4" />
             <h2 className="font-display text-2xl font-bold text-foreground mb-2">
-              Summer Tournament 2026
+              Grassroots Cup 2027
             </h2>
             <p className="text-muted-foreground text-sm mb-6 max-w-sm">
-              Register your team for the annual PAFC tournament. All age groups welcome - compete for the cup!
+              Enter your club team for the PAFC Grassroots Cup on 12, 13, 19 and 20 June 2027. Every player must be registered to the team they play for.
             </p>
             <span className="inline-flex items-center gap-2 text-primary font-display text-sm tracking-wider group-hover:gap-3 transition-all">
-              View Tournament <ArrowRight className="h-4 w-4" />
+              View Grassroots Cup <ArrowRight className="h-4 w-4" />
             </span>
           </Link>
         </motion.div>
