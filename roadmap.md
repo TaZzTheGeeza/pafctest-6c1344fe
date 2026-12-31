@@ -55,3 +55,5 @@
 
 - [x] Add Grassroots Cup manager emails and secure FA team-sheet replacement uploads; verified admin messaging with a simulated send, photo confirmation, live PDF upload, single-use links and mobile states without sending a real manager email.
 - [x] Full test of manager emails and team-sheet replacement (31 Dec 2026): three real emails sent to Ben after re-subscribing his address, opted-out managers handled without changing the squad check, expired/used/superseded links refused, phone upload, admin view and new-entry photo confirmation all verified; test team removed.
+
+- [x] Alert organisers after replacement team sheets are saved; recipient/link tests passed and organiser squad-check link verified. Live replacement-triggered email/push delivery awaits the next upload.

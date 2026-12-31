@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { z } from "npm:zod@3.23.8";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
+import { notifySheetOrganisers } from "./notify-organisers.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -252,6 +253,12 @@ serve(async (req) => {
       if (updateError || !updated) {
         console.error("replacement completion failed:", updateError);
         return jsonResponse({ error: "Could not save the replacement sheet. Please try again." }, 500);
+      }
+      try {
+        await notifySheetOrganisers(admin, replacement.team_id, sendTemplateEmail);
+      } catch {
+        // A saved sheet must not appear to fail, or prompt another upload.
+        console.error("Could not send team-sheet organiser alerts");
       }
       return jsonResponse({ success: true });
     }
