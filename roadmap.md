@@ -59,6 +59,7 @@
 - [x] Alert organisers after replacement team sheets are saved; recipient/link tests passed and organiser squad-check link verified. Live replacement-triggered email/push delivery awaits the next upload.
 
 ## Ask Ben
+- [x] Stress-test coach and parent help: 25 live questions, signed-in role-simulated Hub/Dashboard suggestions, mobile layout and intercepted hand-overs; fix late replies resurrecting a reset chat and retain regression tests. Separate real parent/coach accounts and physical push delivery remain unverified.
 - [x] Site-wide Ask Ben helper with page-aware questions, parent how-tos and Grassroots Cup help; real answers checked on desktop and phone.
 - [x] Live hand-over test: saved to Messages with the chat, 3 in-app alerts and 3 emails recorded as sent; push delivery to phones not confirmed.
 - [ ] Later ideas: route hand-overs by topic, a "teach Ben" page, unanswered-questions list, Dashboard on/off switch.

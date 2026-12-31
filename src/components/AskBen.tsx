@@ -34,6 +34,8 @@ export function AskBen() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const chatRequest = useRef(0);
+  const handoverRequest = useRef(0);
 
   useEffect(() => { saveBenChat(messages); }, [messages]);
 
@@ -57,6 +59,7 @@ export function AskBen() {
   async function ask(text: string) {
     const question = text.trim();
     if (!question || thinking) return;
+    const request = ++chatRequest.current;
     const next: BenMessage[] = [...messages, { role: "user", content: question }];
     setMessages(next);
     setDraft("");
@@ -64,6 +67,7 @@ export function AskBen() {
     const { data, error } = await supabase.functions.invoke("ask-ben", {
       body: { action: "chat", area: context.area, messages: turnsForServer(next) },
     });
+    if (request !== chatRequest.current) return;
     setThinking(false);
     if (error || !data?.reply) {
       setMessages([...next, {
@@ -96,6 +100,7 @@ export function AskBen() {
     if (name.length < 2) return setFormError("Please add your name.");
     if (!EMAIL_PATTERN.test(email)) return setFormError("Please add an email address we can reply to.");
     if (question.length < 5) return setFormError("Please tell us what you need help with.");
+    const request = ++handoverRequest.current;
     setFormError("");
     setHandover("sending");
     const topic = [...messages].reverse().find((m) => m.role === "assistant" && m.topic)?.topic ?? (context.area === "cup" ? "cup" : coach && context.area !== "general" && /^(coach_|pitch_)/.test(context.area) ? "coaching" : "other");
@@ -111,6 +116,7 @@ export function AskBen() {
         transcript: turnsForServer(messages),
       },
     });
+    if (request !== handoverRequest.current) return;
     if (error || !data?.success) {
       setFormError("That didn't send. Please check your connection and try again.");
       setHandover("form");
@@ -120,6 +126,11 @@ export function AskBen() {
   }
 
   function startAgain() {
+    chatRequest.current++;
+    handoverRequest.current++;
+    setThinking(false);
+    setDraft("");
+    setFormError("");
     setMessages([]);
     setHandover("closed");
     setForm((current) => ({ ...current, question: "" }));
