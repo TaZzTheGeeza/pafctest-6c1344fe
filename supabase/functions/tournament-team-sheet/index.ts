@@ -121,6 +121,21 @@ serve(async (req) => {
         ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
         : null;
 
+      // Keep what was there before, so an email that is not sent leaves the
+      // squad check exactly as the organiser last saw it.
+      const { data: previous } = await admin
+        .from("tournament_team_eligibility")
+        .select("status, replacement_token_hash, replacement_token_expires_at, replacement_requested_at, replacement_uploaded_at")
+        .eq("team_id", team_id)
+        .maybeSingle();
+      const undoRequest = async () => {
+        if (!includeUploadLink) return;
+        const { error: undoError } = previous
+          ? await admin.from("tournament_team_eligibility").update(previous).eq("team_id", team_id)
+          : await admin.from("tournament_team_eligibility").delete().eq("team_id", team_id);
+        if (undoError) console.error("replacement request undo failed:", undoError);
+      };
+
       if (includeUploadLink && expiresAt) {
         const { error: requestError } = await admin.from("tournament_team_eligibility").upsert({
           team_id,
@@ -136,7 +151,9 @@ serve(async (req) => {
         }
       }
 
-      const result = await sendTemplateEmail("tournament-team-sheet-message", team.manager_email, {
+      let result;
+      try {
+        result = await sendTemplateEmail("tournament-team-sheet-message", team.manager_email, {
         templateData: {
           managerName: team.manager_name,
           teamName: team.team_name,
@@ -147,9 +164,14 @@ serve(async (req) => {
           }),
         },
         idempotencyKey: `tournament-team-sheet-message-${message_id}`,
-      });
+        });
+      } catch (sendError) {
+        await undoRequest();
+        throw sendError;
+      }
 
       if (!result.sent) {
+        await undoRequest();
         return jsonResponse({ success: false, sent: false, reason: result.reason });
       }
 
