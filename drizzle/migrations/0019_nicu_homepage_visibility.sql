@@ -1,0 +1,1 @@
+CREATE POLICY "Public can read NICU homepage visibility" ON public.site_settings FOR SELECT TO anon, authenticated USING (key = 'nicu_homepage_enabled');

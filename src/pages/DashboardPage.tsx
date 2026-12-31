@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navbar } from "@/components/Navbar";
@@ -82,6 +83,7 @@ const ADMIN_LINKS = [
 type DashboardSection = "overview" | "users" | "requests" | "enquiries" | "messages" | "notifications" | "orders" | "products" | "report" | "stats" | "homework" | "manage" | "finances" | "permissions" | "tracker" | "kit";
 
 export default function DashboardPage() {
+  const queryClient = useQueryClient();
   const { user, isAdmin, isCoach, isTreasurer } = useAuth();
   const { assignedGroups, isLoading: ageGroupsLoading } = useUserAgeGroups();
   const [users, setUsers] = useState<UserWithRoles[]>([]);
@@ -104,6 +106,8 @@ export default function DashboardPage() {
   const [togglingPresentation, setTogglingPresentation] = useState(false);
   const [tournamentEnabled, setTournamentEnabled] = useState(false);
   const [togglingTournament, setTogglingTournament] = useState(false);
+  const [nicuHomepageEnabled, setNicuHomepageEnabled] = useState(false);
+  const [togglingNicu, setTogglingNicu] = useState(false);
   const [activeSection, setActiveSection] = useState<DashboardSection>("overview");
   const [searchParams] = useSearchParams();
 
@@ -124,6 +128,7 @@ export default function DashboardPage() {
       loadShopSetting();
       loadPresentationSetting();
       loadTournamentSetting();
+      loadNicuHomepageSetting();
       loadUsers();
     } else {
       setLoading(false);
@@ -152,6 +157,24 @@ export default function DashboardPage() {
       toast.success(`Presentation Evening ${newVal ? "enabled" : "hidden"} site-wide`);
     }
     setTogglingPresentation(false);
+  }
+
+  async function loadNicuHomepageSetting() {
+    const { data } = await supabase.from("site_settings").select("value").eq("key", "nicu_homepage_enabled").maybeSingle();
+    setNicuHomepageEnabled(data?.value === "true");
+  }
+
+  async function toggleNicuHomepage() {
+    setTogglingNicu(true);
+    const next = !nicuHomepageEnabled;
+    const { error } = await supabase.from("site_settings").upsert({ key: "nicu_homepage_enabled", value: next ? "true" : "false", updated_at: new Date().toISOString() });
+    if (error) toast.error("Could not update the NICU homepage button");
+    else {
+      setNicuHomepageEnabled(next);
+      queryClient.invalidateQueries({ queryKey: ["nicu-homepage-enabled"] });
+      toast.success(`NICU homepage button ${next ? "shown" : "hidden"}`);
+    }
+    setTogglingNicu(false);
   }
 
   async function loadTournamentSetting() {
@@ -793,6 +816,15 @@ export default function DashboardPage() {
                       className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${presentationOpen ? "bg-primary" : "bg-muted"}`}
                     >
                       <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${presentationOpen ? "translate-x-6" : "translate-x-1"}`} />
+                    </button>
+                  </div>
+                  <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-display font-semibold text-foreground">NICU Christmas collection</p>
+                      <p className="text-[10px] text-muted-foreground">{nicuHomepageEnabled ? "Button visible on homepage" : "Homepage button hidden; donation page stays available"}</p>
+                    </div>
+                    <button type="button" role="switch" aria-label="Show NICU homepage button" aria-checked={nicuHomepageEnabled} onClick={toggleNicuHomepage} disabled={togglingNicu} className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${nicuHomepageEnabled ? "bg-primary" : "bg-muted"}`}>
+                      <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${nicuHomepageEnabled ? "translate-x-6" : "translate-x-1"}`} />
                     </button>
                   </div>
                   <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between">

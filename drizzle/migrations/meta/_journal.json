@@ -134,6 +134,13 @@
       "when": 1798713962053,
       "tag": "0018_tournament_team_eligibility",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798718534461,
+      "tag": "0019_nicu_homepage_visibility",
+      "breakpoints": true
     }
   ]
 }

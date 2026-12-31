@@ -7,12 +7,14 @@ import { usePresentationEnabled } from "@/hooks/usePresentationEnabled";
 import { useTournamentEnabled } from "@/hooks/useTournamentEnabled";
 import { useSeasonalTheme } from "@/hooks/useSeasonalTheme";
 import remembrancePoppy from "@/assets/seasonal/remembrance-poppy.png";
+import { useNicuHomepageEnabled } from "@/hooks/useNicuHomepageEnabled";
 import { ChristmasScenery } from "@/components/ChristmasScenery";
 
 export function HeroSection() {
   const { enabled: presentationEnabled } = usePresentationEnabled();
   const { enabled: tournamentEnabled } = useTournamentEnabled();
   const { theme } = useSeasonalTheme();
+  const { enabled: nicuEnabled } = useNicuHomepageEnabled();
   return (
     <section className={`relative min-h-[90vh] flex items-end justify-center overflow-hidden ${theme === "christmas" ? "christmas-home" : ""}`}>
       <div
@@ -42,6 +44,7 @@ export function HeroSection() {
           </h1>
           <p className="text-xs md:text-sm font-display text-primary tracking-[0.3em] mb-6">The Lions · Est. 2020</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 flex-wrap">
+            {nicuEnabled && (
               <Button
                 size="lg"
                 className="h-auto min-h-12 max-w-full whitespace-normal bg-gold-gradient text-primary-foreground font-display tracking-wider hover:opacity-90 transition-opacity shadow-[0_0_24px_hsl(var(--primary)/0.5)] animate-pulse hover:animate-none"
@@ -52,6 +55,7 @@ export function HeroSection() {
                   Support our NICU Christmas collection
                 </Link>
               </Button>
+            )}
             {tournamentEnabled && (
               <Button
                 size="lg"
