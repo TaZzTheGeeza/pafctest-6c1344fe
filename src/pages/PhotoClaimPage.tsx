@@ -214,7 +214,7 @@ export default function PhotoClaimPage() {
       )}
 
       <div className="mt-8 text-sm text-muted-foreground">
-        <Link to="/tournament" className="underline">Back to tournament</Link>
+        <Link to="/tournament" className="underline">Back to Grassroots Cup</Link>
       </div>
     </div>
   );

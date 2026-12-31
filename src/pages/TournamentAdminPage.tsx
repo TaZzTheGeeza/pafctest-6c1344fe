@@ -709,8 +709,8 @@ const TournamentAdminPage = () => {
       <main className="flex-1 pt-28 pb-12">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-6">
-            <h1 className="font-display text-2xl font-bold text-primary flex items-center gap-2"><Trophy className="h-6 w-6" />Tournament Admin</h1>
-            <Button onClick={() => setShowCreateTournament(true)}><Plus className="h-4 w-4 mr-1" />New Tournament</Button>
+            <h1 className="font-display text-2xl font-bold text-primary flex items-center gap-2"><Trophy className="h-6 w-6" />Grassroots Cup Admin</h1>
+            <Button onClick={() => setShowCreateTournament(true)}><Plus className="h-4 w-4 mr-1" />New Grassroots Cup</Button>
           </div>
 
           {/* Tournament selector */}
@@ -1188,7 +1188,7 @@ const TournamentAdminPage = () => {
       {/* CREATE TOURNAMENT DIALOG */}
       <Dialog open={showCreateTournament} onOpenChange={setShowCreateTournament}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Create Tournament</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Create Grassroots Cup</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div><Label>Name *</Label><Input value={tournamentForm.name} onChange={e => setTournamentForm(f => ({ ...f, name: e.target.value }))} /></div>
             <div><Label>Description</Label><Textarea value={tournamentForm.description} onChange={e => setTournamentForm(f => ({ ...f, description: e.target.value }))} /></div>
@@ -1196,7 +1196,7 @@ const TournamentAdminPage = () => {
             <div><Label>Date</Label><DateInput value={tournamentForm.tournament_date} onChange={val => setTournamentForm(f => ({ ...f, tournament_date: val }))} placeholder="Select date" /></div>
             <div><Label>Entry Fee (£)</Label><Input type="number" step="0.01" value={tournamentForm.entry_fee} onChange={e => setTournamentForm(f => ({ ...f, entry_fee: e.target.value }))} /></div>
             <div><Label>Rules</Label><Textarea value={tournamentForm.rules} onChange={e => setTournamentForm(f => ({ ...f, rules: e.target.value }))} /></div>
-            <Button onClick={createTournament} className="w-full">Create Tournament</Button>
+            <Button onClick={createTournament} className="w-full">Create Grassroots Cup</Button>
           </div>
         </DialogContent>
       </Dialog>

@@ -60,7 +60,7 @@ export function HeroSection() {
               >
                 <Link to="/tournament">
                   <Trophy className="w-5 h-5 mr-2" />
-                  Tournament
+                  Grassroots Cup
                 </Link>
               </Button>
             )}

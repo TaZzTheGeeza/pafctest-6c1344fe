@@ -174,7 +174,7 @@ const TeamProfilePage = () => {
           {/* Back link */}
           <Link to="/tournament">
             <Button variant="ghost" size="sm" className="mb-4 -ml-2">
-              <ArrowLeft className="h-4 w-4 mr-1" /> Back to Tournament
+              <ArrowLeft className="h-4 w-4 mr-1" /> Back to Grassroots Cup
             </Button>
           </Link>
 

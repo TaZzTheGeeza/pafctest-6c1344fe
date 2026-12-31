@@ -185,7 +185,7 @@ export function Navbar() {
           <div className="flex items-center gap-2">
             {tournamentEnabled && (
               <Link to="/tournament" className="font-display text-[10px] tracking-[0.15em] uppercase bg-primary/15 text-primary hover:bg-primary/25 transition-colors flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold">
-                <Trophy className="h-3 w-3" /> Tournament
+                <Trophy className="h-3 w-3" /> Grassroots Cup
               </Link>
             )}
             <Link to="/shop" className="font-display text-[10px] tracking-[0.15em] uppercase bg-primary/15 text-primary hover:bg-primary/25 transition-colors flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold">
@@ -323,7 +323,7 @@ export function Navbar() {
             <div className="flex gap-2 mt-2 pt-3 border-t border-border">
               {tournamentEnabled && (
                 <Link to="/tournament" onClick={() => setIsOpen(false)} className="flex-1 flex items-center justify-center gap-2 font-display text-sm tracking-wider py-2.5 rounded-md border border-primary/50 text-primary hover:bg-primary hover:text-primary-foreground transition-all">
-                  <Trophy className="h-4 w-4" /> Tournament
+                  <Trophy className="h-4 w-4" /> Grassroots Cup
                 </Link>
               )}
               <Link to="/shop" onClick={() => setIsOpen(false)} className="flex-1 flex items-center justify-center gap-2 font-display text-sm tracking-wider py-2.5 rounded-md border border-primary/50 text-primary hover:bg-primary hover:text-primary-foreground transition-all">

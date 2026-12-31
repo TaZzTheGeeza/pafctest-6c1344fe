@@ -67,7 +67,7 @@ const PRESENTATION_ADMIN_LINK = { label: "Presentation Admin", path: "/presentat
 const ADMIN_LINKS = [
   PRESENTATION_ADMIN_LINK,
   { label: "Player Registrations", path: "/admin/player-registrations", icon: UserPlusIcon, desc: "View who's registered for 2026/27 & their details" },
-  { label: "Tournament Admin", path: "/tournament-admin", icon: Trophy, desc: "Manage tournaments & brackets" },
+  { label: "Grassroots Cup Admin", path: "/tournament-admin", icon: Trophy, desc: "Manage tournaments & brackets" },
   { label: "Raffle Admin", path: "/raffle-admin", icon: Ticket, desc: "Create & manage raffles" },
   { label: "PAFC Hub", path: "/hub", icon: MessageSquare, desc: "Team chat, payments, availability" },
   { label: "Club Meetings", path: "/meetings", icon: Video, desc: "Schedule & join video meetings" },
@@ -801,7 +801,7 @@ export default function DashboardPage() {
                         <Trophy className="h-4 w-4 text-primary" />
                       </div>
                       <div>
-                        <p className="text-sm font-display font-semibold text-foreground">Tournament</p>
+                        <p className="text-sm font-display font-semibold text-foreground">Grassroots Cup</p>
                         <p className="text-[10px] text-muted-foreground">
                           {tournamentEnabled ? "Visible on homepage & navigation" : "Hidden - turn on when next tournament is ready"}
                         </p>

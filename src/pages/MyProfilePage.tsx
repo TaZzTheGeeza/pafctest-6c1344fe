@@ -582,7 +582,7 @@ export default function MyProfilePage() {
                   <Image className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
                   <p className="text-sm text-muted-foreground">No photo purchases yet</p>
                   <Link to="/tournament?tab=photos" className="text-xs text-primary hover:underline mt-2 inline-block">
-                    Browse tournament photos →
+                    Browse Grassroots Cup photos →
                   </Link>
                 </div>
               ) : (
